@@ -50,6 +50,8 @@ The panel on the left of the map lists each layer with a switch, how many resour
 | **Cables** | Links between network devices, and between a switch and the hosts cabled to it |
 | **External services** | APIs and AWS services that your services call but that aren't in the workspace |
 
+A layer is listed only when the workspace has something for it. A workspace with no network flows has no **Network flows** row, and one that calls nothing outside has no **External services** row. A layer that's off keeps its row; turn it on with its switch.
+
 Click a layer's row to turn it on and zoom in until its resources are named.
 
 When a workload is the only one behind the only service it runs, the map draws the service and not the workload. The **Workloads** row says how many it shows that way.
@@ -70,13 +72,13 @@ The panel shows whether the resource is alerting and a link to its own page, suc
 | Workload | CPU (in cores, or millicores under one core), memory, and pods |
 | Network device | CPU, memory, and throughput |
 
-If a resource sends no metrics, the panel shows **Metrics not available**.
+If the resource sent no metrics in the last hour, the panel shows **No data in the last hour**. If the metrics couldn't be read, it shows **Metrics could not be loaded**.
 
 The rest of the panel lists:
 
 - **Where it runs:** the hosts, network, and region under the resource.
 - What runs on it, such as the workloads and services on a host.
-- **Links:** for a network device, its cables, with down links and links above 80% use called out.
+- **Links:** for a network device or a host cabled to one, its cables, with down links and links above 80% use called out. A resource with no cables has no **Links** section.
 - **If it fails:** what loses its only path, for example the hosts behind a switch with no backup link.
 - **Calls** and **Called by:** the services this one calls and the ones that call it.
 
@@ -109,7 +111,8 @@ Look for **View in Topology** on:
 
 - On a large workspace, the map draws the resources it can and says how many it left out, for example **120 more resources are not drawn**. Use **Filter by tag** to narrow it.
 - Calls come from traces, so a service that isn't instrumented shows no calls.
-- Cables come from the LLDP and CDP neighbor tables of the devices you monitor over SNMP. A host appears at the end of a cable only when it's also monitored by the agent.
+- Cables come from the LLDP and CDP neighbor tables of the devices you monitor over SNMP. Without such a device, the map has no **Cables** layer and no **Links** sections. A host appears at the end of a cable only when it's also monitored by the agent.
+- Hosts are the machines the KloudMate agent runs on, plus Kubernetes nodes. A collector or an application that reports a host name without the agent doesn't add a host. A node without the agent shows in Topology but not on the [Hosts](../hosts/) page.
 - The map updates as often as Inventory does. See [How often Inventory updates](../inventory/#how-often-inventory-updates).
 
 ## Related
