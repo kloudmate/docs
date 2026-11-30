@@ -27,9 +27,9 @@ Regions and networks place hosts and devices on the map, but they don't draw unt
 - **Zoom:** scroll over the map, or use **−**, **Fit**, and **+** in the corner. **Fit** fits everything that's drawn.
 - **Pan:** drag the map.
 - **Names:** the most important resources are named first. Services are named at every zoom. Network devices, hosts, and workloads get their names as you zoom in.
-- **Hover:** point at any resource or line to see a card with its numbers, such as a service's requests per minute, error rate, and p95 latency, or a call's rate and errors.
+- **Hover:** point at a resource to see a card with its numbers, such as a service's requests per minute, error rate, and p95 latency. Point at a call to see which service calls which, or at a cable to see its ports and what it cuts off if it fails. Click a call to open the calling service.
 
-When you zoom out, a network with six or more hosts draws as one bubble. The bubble shows how many hosts it holds and how many of them are alerting. Click it to zoom in and open it.
+When you zoom out, six or more hosts in the same network draw as one bubble. Hosts that aren't in a cloud network share one bubble, **Hosts outside a network**. The bubble shows how many hosts it holds and how many of them are alerting. Click it to zoom in and open it.
 
 Colors follow the resource's category: blue for hosts, violet for Kubernetes, teal for services, and orange for databases, caches, and queues. Red always means alerting.
 
@@ -93,7 +93,7 @@ Selecting a resource highlights its stack and what it talks to, and fades the re
 
 Switch the map from **All** to **Problems**. The map keeps the alerting services, the calls that join them, and down cables. The line above the map counts the alerting services and names the likely origin: the alerting service that the others call into and that doesn't call another alerting service itself.
 
-If the line ends with **Alert counts are a minimum**, the workspace has more alerting resources than the map counted.
+If the line ends with **Alert counts are a minimum**, 1,000 or more alerts are firing in the workspace. The map reads the first 1,000, so some alerting resources may not be marked.
 
 ## Focus on one resource
 
@@ -111,7 +111,8 @@ Look for **View in Topology** on:
 
 - On a large workspace, the map draws the resources it can and says how many it left out, for example **120 more resources are not drawn**. Use **Filter by tag** to narrow it.
 - Calls come from traces, so a service that isn't instrumented shows no calls.
-- Cables come from the LLDP and CDP neighbor tables of the devices you monitor over SNMP. Without such a device, the map has no **Cables** layer and no **Links** sections. A host appears at the end of a cable only when it's also monitored by the agent.
+- Cables come from the LLDP and CDP neighbor tables of the devices you monitor over SNMP. LLDP or CDP must be turned on on the devices, and a cable draws only when the device at its other end is monitored too. Without such a pair, the map has no **Cables** layer and no **Links** sections.
+- A host appears at the end of a cable when it's monitored by the agent and either runs LLDP itself or sits on a switch port that learns four MAC addresses or fewer. Matching a host to a switch port needs agent version 2.11 or later.
 - Hosts are the machines the KloudMate agent runs on, plus Kubernetes nodes. A collector or an application that reports a host name without the agent doesn't add a host. A node without the agent shows in Topology but not on the [Hosts](../hosts/) page.
 - The map updates as often as Inventory does. See [How often Inventory updates](../inventory/#how-often-inventory-updates).
 

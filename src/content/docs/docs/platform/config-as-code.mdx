@@ -45,7 +45,7 @@ Smart Alerts rules aren't exported. Workspace variables are exported only with [
 
 ## Keep config in git with kmctl
 
-[kmctl](https://github.com/kloudmate/kmctl) is a command-line tool for the same export and import. It writes one file per resource, so you can review changes in pull requests and apply them to a workspace from CI. A file downloaded from the app can go into a kmctl directory as it is.
+[kmctl](https://www.npmjs.com/package/@kloudmate/kmctl) is a command-line tool for the same export and import. It writes one file per resource, so you can review changes in pull requests and apply them to a workspace from CI. A file downloaded from the app can go into a kmctl directory as it is.
 
 ```bash
 kmctl export --context dev --out ./config --bundle payments
@@ -53,7 +53,7 @@ kmctl plan ./config --context prod
 kmctl apply ./config --context prod
 ```
 
-`export` writes a workspace's resources to files, `plan` shows what applying them would change, and `apply` makes the changes. The [kmctl README](https://github.com/kloudmate/kmctl#readme) covers installation, contexts, bundles, per-workspace values, and deleting resources with `--prune`.
+`export` writes a workspace's resources to files, `plan` shows what applying them would change, and `apply` makes the changes. The [kmctl README](https://www.npmjs.com/package/@kloudmate/kmctl) covers installation, contexts, bundles, per-workspace values, and deleting resources with `--prune`.
 
 kmctl uses the config API: `GET /workspaces/:workspaceId/config/export`, and `POST` to `config/plan` and `config/apply`.
 
