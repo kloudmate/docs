@@ -25,18 +25,18 @@ A Slack, Jira, or ServiceNow channel can reuse an account you've already connect
 In the case of multiple workspaces and AWS accounts, you must set up notifications for each account in their respective **Settings**.
 :::
 
-Navigate to **Settings** > **Notification Channels**. The screen displays all existing channels with their name, type, and address. A channel whose last delivery failed is marked **Error**, with the reason and the time it happened shown under its address.
+Navigate to **Settings** > **Notification Channels**. The list shows each channel's name, destination, and when it last delivered a notification. Filter the list by channel type, or search for a channel by name. A channel whose last delivery failed is marked **Error**, with the reason and the time it happened shown under its destination.
 
-![Notification Channels list, showing each channel's name, type, and address](./images/notification-channels-list.png)
+![Notification Channels list, with the channel type filter, the search box, and each channel's name, destination, and last delivery time](./images/notification-channels-list.png)
 
 1. Click the **Create** button at the top-right corner.
 2. Select the desired channel type from the dropdown.
 
-![image](./images/setting-up-notifications-1.png)
+![The notification type dropdown, listing Email, Slack, SNS, MS Teams, Webhook, Jira, ServiceNow, and KloudMate Incidents](./images/setting-up-notifications-1.png)
 
-Once created, the channel appears in the list. You can **Edit** or **Delete** any channel using the more options (⋮) icon.
+Once created, the channel appears in the list. Open the more options (⋮) menu on a channel to **Edit**, **Turn off**, or **Delete** it.
 
-![image](./images/setting-up-notifications-2.png)
+![The more options menu on a channel row, with Edit, Turn off, and Delete](./images/setting-up-notifications-2.png)
 
 Below are the configuration steps for each specific channel type:
 
@@ -46,7 +46,7 @@ Below are the configuration steps for each specific channel type:
 2. Enter a **Name** for the channel (e.g., demo) and your email address in the Address field.
 3. Click **Submit**.
 
-![image](./images/email-1.png)
+![The Email notification channel form, with Name and Address](./images/email-1.png)
 
 ### Slack
 
@@ -78,7 +78,7 @@ Teams channels come from a team connected through the KloudMate app. Connect the
 3. Return to KloudMate, enter a **Name** and your **Topic ARN** in their respective fields.
 4. Click **Submit**.
 
-![image](./images/sns-1.png)
+![The SNS notification channel form, with Name, Topic ARN, and the KloudMate SNS Access Policy](./images/sns-1.png)
 
 ### Webhooks
 
@@ -86,7 +86,7 @@ Teams channels come from a team connected through the KloudMate app. Connect the
 2. Enter a **Webhook Name** and the **Webhook Url** in their respective fields.
 3. Click **Create channel**.
 
-![image](./images/webhooks-1.png)
+![The Webhook notification channel form, with Webhook Name, Webhook Url, and the Customize request body and headers option](./images/webhooks-1.png)
 
 KloudMate generates a secret for the channel and uses it to sign every request with an HMAC-SHA256 signature, so you can verify that a request came from KloudMate. With the **Admin** role, you can copy the secret from the channel list with **Copy Secret**.
 
@@ -389,7 +389,7 @@ To wire it into the alert flow, add the channel as a destination on a [Routing R
 
 3. Back on the channel form, enter a **Channel name** and fill in the rest:
 
-![The Jira notification channel form: the Jira account picker with a Connect another Jira account link, then Channel name, Site, Project, Issue type, and the statuses that map to Open and Closed](./images/jira-3.png)
+![The Jira notification channel form: the Jira account picker with a Connect another Jira account link, then Channel name, Site, Project, Issue type, the statuses that map to Open and Closed, and Jira fields with Labels and Priority rows](./images/jira-3.png)
 
 - **Site**: your Jira site
 - **Project**: the Jira project to link
@@ -413,11 +413,14 @@ The Jira integration is one-way. Status changes in KloudMate are reflected in Ji
 
 | KloudMate | Jira |
 | --- | --- |
-| Alert name | Ticket title |
-| KloudMate account name | Ticket title |
-| Alert description | Ticket description |
-| Alert value | Ticket description |
-| Regression alerts | Ticket comment |
+| Workspace name, then the alert group's title | Ticket title |
+| Severity, how many instances are firing across how many rules, what the group is grouped by, when it opened, and a link back | Ticket description |
+| Each alert rule's name with its firing and resolved counts | Ticket description |
+| The labels the rule's alerts share, then each instance with its own labels and value | Ticket description |
+| The rule's summary and runbook annotations, and its dashboard link | Ticket description |
+| Alerts that join the group, the resolution, and an AI investigation | Ticket comment |
+
+The rule's **description** is not in the ticket. Put what a responder needs in the rule's **summary** annotation, which is.
 
 **Issues details in Jira**
 
@@ -429,15 +432,37 @@ The Jira integration is one-way. Status changes in KloudMate are reflected in Ji
 | Issue name | Ticket description |
 | Issue comments | Ticket comments |
 
+#### Set Jira fields
+
+KloudMate fills the issue type, project, summary, and description on its own. **Set Jira fields** is for the rest: a field your project requires, a priority, labels, a custom field.
+
+On the channel form, open **Set Jira fields** and click **Add field** for each field. Pick the field, then give it a value. The value is text or a Liquid placeholder over the event, such as `{{ group.commonLabels.service }}`.
+
+Useful placeholders for an alert group are `group.commonLabels.<label>`, `group.severity`, `group.title`, `group.url`, `workspace.name`, and `totals.<state>`. [Notification payloads](#notification-payloads) lists the fields of every event.
+
+`commonLabels` holds the labels every alert in the group carries. `group.labels` is a different thing: the keys the routing rule groups on, which the notification already shows on its own. So read a service or an environment from `commonLabels`.
+
+The list is the Jira create screen for the project and issue type you picked, so it holds your custom fields under their own names. **(required)** marks what that screen asks for. Jira fills some of those itself, Reporter among them, so they are not yours to map. The list leaves out issue type and project, since KloudMate sets them. Mapping **Summary** replaces the title KloudMate writes.
+
+A placeholder with no value for an event leaves the field out of the ticket rather than setting it blank: a label the alerts disagree on is not in `commonLabels`, and `group.*` is not there at all on an issue. Jira refuses a blank for a field with a fixed set of values.
+
+Where Jira takes one format only, the box says which: a date as `2026-01-31`, a date and time as `2026-01-31T09:00:00+0000`, a user as an account id rather than a name or an email, a team as a team id. For a field that takes several values, press Enter after each one.
+
+A field map belongs to one create screen, so changing the site, project, or issue type clears the rows. The form warns first, with the number of rows it will clear. A placeholder left open, such as `{{ group.title`, fails the save and names the field.
+
+Two of Jira's own limits are applied for you: a summary over 255 characters is cut to fit, and a space in a label becomes `_`, since Jira refuses a label that holds one. Any other value Jira refuses is reported on the channel with Jira's reason, which names the field.
+
 ### ServiceNow
 
 A ServiceNow channel opens an incident for an alert group, an issue, or a failed synthetic check, adds work notes as it changes, and resolves the incident when it recovers. It uses a [ServiceNow connection](../connections/servicenow/) to an integration user on your instance.
 
-1. Select **ServiceNow** from the dropdown menu, then pick a connected **ServiceNow account**. If none is connected yet, click **Connect ServiceNow** and enter the instance URL, user name, and password.
+1. Select **ServiceNow** from the dropdown menu, then pick a connected **ServiceNow account**. To add one, click **Connect ServiceNow** (or **Connect another ServiceNow account** when an account is already connected) and enter the instance URL, user name, and password.
 2. Enter a **Channel name**, then choose the **Assignment group**, **Caller**, **Category**, and **Resolution code** for new incidents.
 3. Map each alert severity to an **Impact** and an **Urgency**.
 4. Choose how updates are posted, and whether an alert that fires again reopens a resolved incident or opens a new one.
 5. Click **Create channel**.
+
+![The ServiceNow notification channel form, with the account, channel name, assignment group, caller, category, resolution code, impact and urgency for each severity, and the update settings filled in](./connections/images/servicenow-channel.png)
 
 [ServiceNow](../connections/servicenow/#send-alerts-to-servicenow) covers each setting, which events update the incident, and how to set other incident fields.
 

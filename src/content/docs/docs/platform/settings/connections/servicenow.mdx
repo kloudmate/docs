@@ -50,9 +50,12 @@ The instance URL must use HTTPS, because the password travels with every request
 2. Select **ServiceNow**.
 
 3. Fill in the form:
+   - **Connection name** (optional): a name that tells this connection apart from others, such as `ServiceNow · production`.
    - **Instance URL**: your instance's address, for example `https://acme.service-now.com`. A path after the host is ignored.
    - **User name**: the integration user's **User ID**.
    - **Password**: the password you set.
+
+   ![The New connection form for ServiceNow, with the connection name, instance URL, user name, and password filled in](./images/servicenow-connect.png)
 
 4. Click **Connect**.
 
@@ -86,6 +89,8 @@ You can connect more than one instance, for example production and a sub-product
 7. Click **Create channel**.
 
 </Steps>
+
+![The ServiceNow notification channel form, with the account, channel name, assignment group, caller, category, resolution code, impact and urgency for each severity, and the update settings filled in](./images/servicenow-channel.png)
 
 To start sending, add the channel as a destination on a [routing rule](../../../../alerts/routing-rules/).
 

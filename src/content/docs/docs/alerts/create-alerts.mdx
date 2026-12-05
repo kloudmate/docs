@@ -55,6 +55,8 @@ Instead of building an alert from scratch, start from a pre-configured template 
 5. The alert opens pre-configured with the query, aggregation, and threshold from the template. Review it and adjust any filters to match your environment.
 6. Click **Save** or **Save & Close** when you're done.
 
+More ready-made alert rules are in the [gallery](../../platform/gallery/). Browse them at [templates.kloudmate.com](https://templates.kloudmate.com/?type=alert), then install one with **Import** on the Alerts page. See [Import rules into a workspace](../export-and-import/#import-rules-into-a-workspace).
+
 ### Using AI
 
 **KloudMate Builder** drafts an alert from a plain-English description and fills in the alert editor for you. Nothing is saved until you click **Save**.
@@ -260,19 +262,19 @@ If a field is missing or invalid, its message appears on the field, and the firs
 
 You can start an alert from a panel on a saved dashboard, with the panel's query already filled in. You need permission to create alerts.
 
-- From the panel menu (⋯), click **Create alert**. This works on any panel type.
+- From the panel menu (⋯), click **Create alert**. This works on any panel that runs a query. A Text panel has none, so its menu has no **Create alert**.
 - On a TimeSeries panel, click a point to pin the tooltip, then click **Create alert at this value**.
 
 The alert editor opens in Advanced mode with:
 
 - Query **A**: the panel's first query.
-- Condition expression **B**: the `last` value of **A** **IS ABOVE** a threshold. From the tooltip, the threshold is the value you clicked. From the panel menu, it's empty, so enter one before you save.
+- Condition expression **B**: the `max` value of **A** **IS ABOVE** a threshold. From the tooltip, the threshold is the value you clicked. From the panel menu, it's empty, so enter one before you save.
 - **Alert name**: the panel title. From the tooltip, the series name is added, for example `CPU utilization: web-1`.
 - **Dashboard** and **Panel** in **Responder context**: the dashboard and panel you started from.
 
-Because the alert is linked to the panel, it appears on that panel's chart while it's firing. See [Annotations](../../visualize-data/dashboards/annotations/).
+Because the alert is linked to the panel, it appears on that panel's chart while it's firing, once **Alerts** is turned on in the panel's annotation options. See [Annotations](../../visualize-data/dashboards/annotations/).
 
-The pre-filled values aren't kept if you reload the editor before saving.
+Reloading the editor before saving keeps the pre-filled values.
 
 ## Viewing an alert
 

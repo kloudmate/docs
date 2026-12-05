@@ -4,11 +4,11 @@ description: "Track uptime, outages, and downtime for synthetic monitors or aler
 sidebar:
   order: 3
 ---
-An Availability report shows how much of the report period your synthetic monitors or alert rules were up, and where the downtime came from. The **Monitor type** you choose when you [create the report](../create-report/#choose-a-source) sets which view you get: [Synthetic monitors](#synthetic-monitors) or [Alerts](#alerts).
+An Availability report shows how much of the report period your synthetic monitors or alert rules were up, and where the downtime came from. The source you pick when you [create the report](../create-report/#choose-what-to-report-on) sets which view you get: **Synthetic uptime** for [Synthetic monitors](#synthetic-monitors), or **Alert uptime** for [Alerts](#alerts).
 
 ## Synthetic monitors
 
-With **Monitor type** set to **Synthetic monitors**, the report has one row per monitor. A monitor's **Availability** is the share of its checks that passed. Checks that run during a maintenance window don't count toward availability, and that time appears under **Maintenance** instead.
+For a **Synthetic uptime** report, the report has one row per monitor. A monitor's **Availability** is the share of its checks that passed. Checks that run during a maintenance window don't count toward availability, and that time appears under **Maintenance** instead.
 
 ![Availability report for synthetic monitors, with the Covers period in the header, summary figures including MTTR and MTBF, and a row for each monitor](./images/availability-report-synthetic.png)
 
@@ -27,9 +27,9 @@ Each row shows the monitor's **Availability**, **Outages**, **Down duration**, *
 
 ## Alerts
 
-With **Monitor type** set to **Alerts**, the report measures availability for alert rules and for the instances they evaluate, such as each host or pod.
+For an **Alert uptime** report, the report measures availability for alert rules and for the instances they evaluate, such as each host or pod.
 
-![Availability report for alert rules, with the Covers period in the header, summary figures including Cumulative downtime, and the Alert rules tab with a No data column](./images/alarm-report-1.png)
+![Availability report for alert rules, with the Covers period in the header, summary figures including Cumulative downtime, and the Alert rules tab with Last period, Change, and No data columns](./images/alarm-report-1.png)
 
 ### How the numbers are calculated
 
@@ -46,6 +46,8 @@ The **Alert rules** tab has one row per rule:
 
 - **Alert:** the name of the alert rule.
 - **Availability:** how much of its monitored time the rule was up.
+- **Last period:** the rule's availability in the previous period.
+- **Change:** how availability moved compared with the previous period.
 - **Triggered:** the number of times the rule went from up to down.
 - **Down duration:** the clock time during which at least one of the rule's instances was down.
 - **No data:** the time none of the rule's instances had data.

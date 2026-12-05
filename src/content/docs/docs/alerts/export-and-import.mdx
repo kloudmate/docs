@@ -23,6 +23,8 @@ Click **Copy** or **Download** to get the YAML file.
 4. If a rule queries an AWS account that isn't found in this workspace, select one from the **Pick a match** list.
 5. Click **Apply**.
 
+To install ready-made alert rules instead, paste a [gallery](../../platform/gallery/) item's ID or link in step 2. Browse the alert rules at [templates.kloudmate.com](https://templates.kloudmate.com/?type=alert).
+
 ## What carries over
 
 - **The folder.** A rule lands in a folder with the same name, and the import creates the folder if the destination doesn't have one. A folder export also carries the folder's defaults. A single rule's export carries only the folder's name, so a folder the import creates for it starts with the system defaults. See [Folders](../folders/#inheritance-and-overrides).
@@ -39,4 +41,5 @@ A rule whose AWS account has no match is imported disabled. Point it at an accou
 
 - [Config as code](../../platform/config-as-code/): the shared export and import, and the kmctl CLI for keeping rules in git.
 - [Creating Alerts](../create-alerts/): building a rule from scratch, from a template, or with AI.
+- [Gallery](../../platform/gallery/): ready-made alert rules you can install with **Import**.
 - [Folders](../folders/): grouping rules and giving them shared defaults.

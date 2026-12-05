@@ -30,12 +30,12 @@ To delete a mark, hover it and click the delete icon in the card. You can delete
 
 ## Choose what a panel shows
 
-Open the panel editor and expand **Options** → **Annotations**. Every source is on by default, and each one has a **Band**, **Point**, or **Off** setting:
+Open the panel editor and expand **Options** → **Annotations**. Each source has a **Band**, **Point**, or **Off** setting. **Alerts** and **Issues** start **Off**, so turn them on for the panels they belong on:
 
 | Source | What it draws | Default |
 | --- | --- | --- |
-| **Alerts** | Alerts related to this panel, while they're firing | Band |
-| **Issues** | Issues from the services the panel shows | Point |
+| **Alerts** | Alerts related to this panel, while they're firing | Off |
+| **Issues** | Issues from the services the panel shows | Off |
 | **Custom annotations** | Marks added on this panel, by hand or through the API | Band |
 
 ![The Annotations options for a panel, with Alerts set to Band, Issues to Point, Custom annotations to Band, and a query source named Deploy events set to Point](./images/annotations-options.png)
@@ -48,7 +48,7 @@ Alerts and issues take their color from the alert state or the issue severity, f
 
 An alert is drawn while it's firing, as a band from the moment it started firing to the right edge of the chart. Resolved and pending alerts aren't drawn.
 
-A panel shows an alert when either of these is true:
+A panel with **Alerts** set to **Band** or **Point** shows an alert when either of these is true:
 
 - The alert is linked to the panel. An alert you [create from the panel](../../../alerts/create-alerts/#create-an-alert-from-a-dashboard-panel) is linked automatically. Any alert whose **Responder context** names this dashboard and panel is linked too.
 - The alert shares a label with what the panel shows. For example, an alert firing for `service.name = checkout` appears on a panel filtered or grouped by `service.name = checkout`. Service name keys match each other whichever spelling they use: `service.name`, `service_name`, or `serviceName`.
@@ -72,6 +72,8 @@ A query source draws events from any query whose rows carry a time column, such 
 5. Give the source a **Name** and pick its color.
 
 A column that's already named `time`, `endTime`, `text`, or `tags` is used for that field without being set. You can also type a column name. To read a key inside a JSON column, write it as `column.key`, for example `attributes.http.route`.
+
+A **Records** query returns at most its **Limit** rows, 10 unless changed, and only those rows are drawn. The dialog says so when the query reaches its limit. Raise **Limit** (up to 1000) to draw more. A log record's message is in `body`, which comes back only when it's added under **Columns**.
 
 The query runs on the panel's time range each time the panel refreshes. Query sources are the only ones with their own color. Drag a source to reorder it, or click its delete icon to remove it.
 

@@ -1,31 +1,46 @@
 ---
 title: "Create Report"
-description: "Choose a report source and period, schedule delivery, and pick the email channels that receive the report."
+description: "Choose what a report covers, set its period and format, schedule delivery, and pick the email channels that receive it."
 sidebar:
   order: 2
 ---
 Create a report to email your team the same summary every day, week, or month, or to send it once on a date you choose. Open **Reports** and click **Create Report**. You need the **Developer** role in the workspace.
 
-![The New report page with the source, schedule, recipients, and report details steps filled in](./images/create-report-1.png)
+The **New report** page walks you through five steps. Each step you've finished collapses to a one-line summary, and you can click it to change it.
 
-## Choose a source
+![The New report page with the What do you want to report on? step open, showing the five sources and the report templates, and the collapsed What to include, Period and format, Schedule and recipients, and Name steps](./images/create-report-1.png)
 
-Select the source the report pulls from, and fill in the settings for that source.
+## Choose what to report on
 
-![The source step with Incidents selected, a Previous period of 1 Day, the Report timezone and format fields, and one service picked in Services (Optional)](./images/create-report-2.png)
+In **What do you want to report on?**, pick a source:
 
-- **Availability:** uptime for synthetic monitors or alert rules. Choose a **Monitor type**:
-  - **Synthetic monitors** is the default. To report on specific monitors, pick them in **Synthetic monitors (Optional)**. Leave it empty to include every synthetic monitor.
-  - **Alerts** reports on alert rules. Use **Match alerts by tags** to match the labels on your alert rules, or pick rules in **Select Alerts**. A rule must carry every tag you list. If you select alerts, the tags are ignored. Leave both empty to include every alert rule.
-- **Incidents:** incident metrics from Incident Management. Choose a **Report type** of **Services**, **Responders**, or **Services & Responders**. **Services (Optional)** limits the report to the services you pick, and it applies to both tabs. **Responders (Optional)** appears when the report type includes responders, and it limits the Responders tab to the people you pick.
-- **Dashboards:** PDF snapshots of dashboards. Pick one or more in **Select dashboards**, and set variable values for each dashboard that has variables. Select **Attach table panels as XLSX** to also get table, logs, and spans panels as a spreadsheet.
-- **SLO Compliance:** every enabled SLO in the workspace. This source has no other settings.
+- **Synthetic uptime:** uptime and outages for each synthetic monitor, compared with the previous period.
+- **Alert uptime:** the time each alert rule stayed OK, compared with the previous period.
+- **Incidents:** incident counts, MTTA, and MTTR for each service or responder, from Incident Management.
+- **SLO compliance:** compliance and the remaining error budget for each SLO.
+- **Dashboard:** your dashboards as a PDF.
+
+You can also start from a template, such as **EC2 report** or **Lambda report**. Picking a template adds its dashboard to the workspace. Click **Show all 10 templates** to see the full list.
 
 For what each report contains, see [Availability Report](../availability-report/), [Incident Report](../incident-report/), [Dashboard Report](../dashboard-report/), and [SLO Compliance report](../../reliability/slo-compliance-report/).
 
-## Set the period the report covers
+## Choose what to include
 
-Choose **Previous period** or **Fixed range**.
+**What to include** depends on the source:
+
+- **Synthetic uptime:** pick monitors in **Monitors**, or leave it on **All monitors**.
+- **Alert uptime:** choose **All alerts**, **Pick alerts** to select specific rules, or **Match by tags** to include the rules whose labels match the tags you enter.
+- **Incidents:** set **Group by** to **Service**, **Responder**, or **Both**. **Services** limits the report to the services you pick. With **Both**, **Responders** limits the responder figures to the people you pick. Leave a field empty to include everything.
+- **SLO compliance:** choose **All SLOs**, or **Pick SLOs** to select specific ones.
+- **Dashboard:** pick one or more dashboards in **Dashboards**, then set the variable values for each dashboard that has variables.
+
+![The What to include step for an Incidents report, grouped by Both, with one service and two responders picked and Add an AI summary selected](./images/create-report-2.png)
+
+For every source except Dashboard, you can select **Add an AI summary** to put a few sentences about the results at the top of the report. Each run with a summary uses 1 AI credit.
+
+## Set the period and format
+
+In **Period and format**, choose **Previous period** or **Fixed range**.
 
 **Previous period** covers the most recent complete days, weeks, or months in the **Report timezone**. Set the number of periods and choose **Day**, **Week**, or **Month**. New reports default to 1 **Day**. Weeks run Monday through Sunday.
 
@@ -37,34 +52,35 @@ A scheduled run covers the periods that ended before its scheduled time, and a m
 For a recurring schedule, use **Previous period**. A **Fixed range** repeats the same dates on every run.
 :::
 
+Set **Format** to **PDF** or **XLSX**. Dashboard reports are always PDF, so they don't have a **Format** field.
+
+![The Period and format step with Previous period set to 1 Month, the report timezone, and PDF selected](./images/create-report-5.png)
+
 The report timezone also affects which period a scheduled run covers. See [Delivery time and report timezone](#delivery-time-and-report-timezone).
 
-## Choose a format
+## Schedule delivery and add recipients
 
-Choose **PDF** or **XLSX**. Dashboard reports are always PDF. To get a dashboard's tables as a spreadsheet, select **Attach table panels as XLSX**.
+In **Schedule and recipients**, pick at least one email channel in **Send to**. The list includes the email channels set up in [Notification Channels](../../platform/settings/notification-channels/).
 
-## Schedule delivery
+Under **When**, choose how the report is sent:
 
-Turn on **Active** to send the report on a schedule. Leave it off if you only want to send the report manually.
+- **Repeat** sends the report at a regular interval. Set **Every** to **Day**, **Week**, or **Month**, then set the time and timezone. A weekly report also needs the day of the week, and a monthly report needs the day of the month.
+- **Once** sends the report one time, on the date and time you set.
+- **Don't schedule** saves the report without a schedule, so it's only sent when you [send it manually](../#send-a-report-now).
 
-In **Fixed/Recurring**, choose **Fixed** or **Recurring**.
+![The Schedule and recipients step with one email channel, a monthly schedule on day 1 at 09:00, and the next run and the dates it covers](./images/create-report-4.png)
 
-- **Fixed** sends the report one time, on the **Select Date** and **Select Time** you set.
-- **Recurring** sends the report at a regular interval. Set **Frequency** to **Daily**, **Weekly**, or **Monthly**, and set **Select Time**. A weekly report also needs a **Day of week**, and a monthly report needs a **Date of Month**.
-
-![Fixed schedule with a date, time, and timezone](./images/create-report-3.png)
-
-![Recurring monthly schedule on the last day, with a time, a timezone, and the dates the next run will cover](./images/create-report-4.png)
+![The Schedule and recipients step with When set to Once, a date, a time, and a timezone](./images/create-report-3.png)
 
 :::caution
-If you set **Date of Month** to 29, 30, or 31, the report isn't sent in months that don't have that day. For a month-end report, choose **Last day**.
+If you set the day of the month to 29, 30, or 31, the report isn't sent in months that don't have that day. For a month-end report, choose **Last day**.
 :::
 
-Select **Send report immediately after saving** to also send the report as soon as you save it.
+With **Previous period**, the step shows when the next run is and which dates it will cover. Select **Also send it now when I save** to send the report as soon as you save it, too.
 
 ### Delivery time and report timezone
 
-- **Select Timezone** sets when the report is delivered. Delivery stays at the same local time when daylight saving time starts or ends.
+- The timezone next to the delivery time sets when the report is delivered. Delivery stays at the same local time when daylight saving time starts or ends.
 - **Report timezone** sets where each day, week, or month starts and ends, and the timezone of the timestamps inside the report. With **Fixed range**, set the timezone in the date range picker instead.
 
 Both start out as your browser's timezone.
@@ -73,19 +89,11 @@ Each run covers the most recent periods that have fully ended in the report time
 
 For example, suppose you deliver a daily report at 8:00 AM Asia/Tokyo with **Report timezone** set to UTC. At 8:00 AM in Tokyo, it's still 11:00 PM the previous day in UTC. That UTC day hasn't ended yet, so the run covers the day before it. By 9:00 AM in Tokyo, the UTC day has ended, so a delivery at 9:00 AM or later covers it.
 
-With **Previous period** and an active schedule, the schedule step shows which dates the next run will cover. It also suggests a later delivery time when delivering later the same day would cover a more recent period.
-
-## Add recipients
-
-Select at least one email channel to receive the report. The list includes the email channels set up in [Notification Channels](../../platform/settings/notification-channels/).
-
-![Recipients step with an email channel selected](./images/create-report-5.png)
-
 ## Name and save the report
 
-Enter a **Name** and, optionally, a **Description**. Both appear in the Reports list.
+The **Name** is filled in from the source and period, such as **Monthly incident report**, and you can change it. Add a **Description** if you want one. Both appear in the Reports list.
 
-![Report details step with a name and description](./images/create-report-6.png)
+![The Name step with the report name and a description](./images/create-report-6.png)
 
 Click **Save** to save and keep editing, or **Save & Close** to save and return to the Reports list.
 

@@ -26,7 +26,7 @@ Use the base URL for your organization's region:
 | US | `https://api.kloudmate.com` |
 | India | `https://api.in.kloudmate.com` |
 
-Send a [personal API key](../../platform/settings/api-keys/) in the `x-api-key` header. A tool that can't send a custom header, such as ServiceNow's file import, can send the key as the password of HTTP basic authentication, with any user name. The key acts as you, so it can export any workspace you are a member of, with any role. Every request names the workspace in the `workspace_id` query parameter.
+Send a [personal API key](../../platform/settings/api-keys/) in the `x-api-key` header. A tool that can't send a custom header, such as ServiceNow's file import, can send the key as the password of HTTP basic authentication, with any user name. The key acts as you, so it can export any workspace you are a member of, with any role. Your membership is checked on every request, so a workspace you're removed from can't be exported with the key either. Every request names the workspace in the `workspace_id` query parameter.
 
 ## What the export holds
 
@@ -34,9 +34,27 @@ The export lists the resources Inventory lists:
 
 - A cloud resource until its account's sync no longer finds it.
 - A host, Kubernetes object, or service while KloudMate still sees its telemetry. One not seen for two hours drops out.
-- Containers, network endpoints, and storage mounts are left out, because their names are ids. Name one of these kinds in `kind` to export it anyway.
+- Six kinds are left out unless you name them in `kind`: `container`, `network.endpoint`, and `storage.mount`, whose names are ids, and `external.service`, `external.aws`, and `external.internet`, the APIs and services your services call outside the workspace.
 
-A relationship is exported only when the resources at both ends are, so every relationship names resources the resource export also returns.
+A relationship is exported only when the resources at both ends are, so every relationship names resources the resource export also returns. The same six kinds are left out of the relationships too: a host's containers and storage mounts come with it only when `kind` names `container` and `storage.mount` along with `host`.
+
+### Kinds
+
+| Kind | What it is | Tags it carries |
+| --- | --- | --- |
+| `aws.<service>.<type>`, such as `aws.ec2.instance` | A resource in a connected AWS account | The resource's AWS tags |
+| `host` | A machine the agent runs on, or a Kubernetes node | |
+| `k8s.pod`, `k8s.deployment`, `k8s.statefulset`, `k8s.daemonset` | Kubernetes pods and workloads | `k8s_cluster_name`, `k8s_namespace_name` |
+| `k8s.service` | A Kubernetes Service that network flows name | `k8s_cluster_name`, `k8s_namespace_name` |
+| `k8s.namespace` | A Kubernetes namespace | `k8s_cluster_name` |
+| `k8s.persistentvolume` | A Kubernetes PersistentVolume | `k8s_cluster_name`, `k8s_storageclass_name` |
+| `service` | An instrumented application, by its service name | `service_namespace`, when it sends one |
+| `db.<engine>`, such as `db.postgresql` | A database the agent monitors | `db_system_name`, `server_address`, `server_port`, `km_db_host_colocated` |
+| `snmp.device` | A network device monitored over SNMP | `device_address`, `site`, `device_vendor`, and other device facts |
+
+Kubernetes nodes export as `host`. Jobs and CronJobs aren't tracked, so they aren't exported.
+
+Relationships are between the objects themselves and aren't rolled up. A deployment's pods are `instance_of` the deployment, and each pod `runs_on` its host, with services `runs_on` the pod. To find the hosts and services of a deployment, follow its pods.
 
 ## Query parameters
 
@@ -124,7 +142,11 @@ A relationship reads as a sentence from `from` to `to`: the host `runs_on` the i
 
 ## Page through the results
 
-A JSON response holds `next_cursor` while there may be more. Send it back as `cursor` with the same other parameters, and stop when `next_cursor` is `null`. A page can hold fewer rows than `limit`, or none, and still have a `next_cursor`, so stop on the cursor, not on the row count.
+A JSON response holds `next_cursor` while there may be more. Send it back as `cursor` with the same other parameters, and stop when `next_cursor` is `null`.
+
+The cursor holds only where the last page ended, not the query. If you change `kind`, `account_id`, or `tags` between pages, the next page answers the new query from that point and skips the rows before it. To change the query, start again from the first page.
+
+A relationships page can hold fewer rows than `limit`, or none, and still have a `next_cursor`. This happens when two sources report the same relationship, which the export returns once. Stop on the cursor, not on the row count.
 
 A cursor that can't be read gets a `400` response. Start again from the first page.
 

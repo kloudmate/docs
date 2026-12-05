@@ -22,6 +22,8 @@ A resource shows on the map when it calls, is called by, or is cabled to another
 
 Regions and networks place hosts and devices on the map, but they don't draw until you turn them on. External services, workloads that run no service, and network flows start off too.
 
+![The Topology map, with the layers panel on the left listing Services, Workloads, Hosts, and Calls, and services drawn in a ring with the calls between them](./images/topology-map.png)
+
 ## Move around the map
 
 - **Zoom:** scroll over the map, or use **−**, **Fit**, and **+** in the corner. **Fit** fits everything that's drawn.
@@ -62,7 +64,7 @@ To narrow the map, use **Filter by tag** at the top of the panel. To find one re
 
 Click a resource to open its side panel. Press **Escape** to close it.
 
-The panel shows whether the resource is alerting and a link to its own page, such as **Open in APM** for a service or **Open in Hosts** for a host. Below that you'll find its last hour of metrics:
+The panel shows whether the resource is alerting and a link to its own page, such as **Open service** for a service. Below that you'll find its last hour of metrics:
 
 | Resource | Metrics |
 | --- | --- |
@@ -83,6 +85,8 @@ The rest of the panel lists:
 - **Calls** and **Called by:** the services this one calls and the ones that call it.
 
 Selecting a resource highlights its stack and what it talks to, and fades the rest of the map.
+
+![The side panel for the checkout service, with its requests per minute, error rate, and p95 latency, the deployment and host it runs on, and the services it calls](./images/topology-side-panel.png)
 
 ## Read the lines
 
