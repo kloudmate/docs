@@ -25,6 +25,8 @@ Annotations live in the **Responder context** section of the alert rule editor. 
 
 Any other key is a **custom annotation**. Custom annotations are available only in Advanced mode, where you add them with **Add annotation**.
 
+One custom key has a special meaning: `subject` sets the whole subject line of a notification. See [Set a custom subject line](#set-a-custom-subject-line).
+
 ## Add a custom annotation
 
 <Steps>
@@ -95,7 +97,7 @@ To preview how a template renders, click the edit icon in any templated field. T
 
 ![Template editor with a test result](./images/annotation-template-editor.png)
 
-Testing is optional; KloudMate doesn't validate templates on save. If a template can't render at notification time, KloudMate uses the raw template string instead, so the notification still goes out. **Title** is the exception, as described below.
+Testing is optional; KloudMate doesn't validate templates on save. If a template can't render at notification time, KloudMate uses the raw template string instead, so the notification still goes out. **Title** and `subject` are the exceptions, as described below.
 
 ### Failure mode
 
@@ -103,6 +105,7 @@ Testing is optional; KloudMate doesn't validate templates on save. If a template
 - At render time, a parse failure makes that single annotation surface the raw template text instead of an evaluated value.
 - Other annotations on the same alert keep rendering normally.
 - **Title** doesn't fall back to raw text. If it renders empty, or still contains `{{` or `{%`, the notification uses the automatic title.
+- `subject` doesn't fall back to raw text either. If it can't render, the notification uses the automatic subject line.
 
 This fail-soft behavior is intentional: a typo shouldn't silence a real incident.
 
@@ -112,7 +115,9 @@ A custom title gives the alert a readable headline in every channel. **Title** i
 
 ![Title field with a template](./images/custom-notification-title.png)
 
-The title replaces the automatic title in the email subject, the Slack and Microsoft Teams message, the Jira summary and heading, the SNS subject, the KloudMate Incidents incident title, and the webhook payload's `group.title`. It also names the group on **Alerts → Groups**, set when the group opens. The instance count is added to the end, for example `- 3 instances`.
+The title replaces the automatic title in the email subject, the Slack and Microsoft Teams message, the Jira summary and heading, the SNS subject, the KloudMate Incidents incident title, and the webhook payload's `group.title`. It also names the group on **Alerts → Groups**, set when the group opens. The instance count is added to the end, for example `· 3 instances`.
+
+In subject lines, the channel also puts the status and the workspace name in front of the title, for example `[FIRING] [Acme Production] Memory pressure in payments · 3 instances`. To write the whole subject line yourself, use a [`subject` annotation](#set-a-custom-subject-line).
 
 The title is used only when it renders the same for every instance in the group, and every rule in the group has the same title. Build it from labels that are the same across the group, such as a service or a namespace. A value that differs between instances, such as a pod name, a host name, or `state.value`, gives each instance a different title. Notifications then use the automatic title, and the group on **Alerts → Groups** keeps the alert's name.
 
@@ -122,13 +127,70 @@ For example, with a [routing rule](../routing-rules/) that groups by `k8s_namesp
 Memory pressure in {{ labels.k8s_namespace_name }}
 ```
 
-When three instances in the `payments` namespace are firing, the title reads `Memory pressure in payments - 3 instances`.
+When three instances in the `payments` namespace are firing, the title reads `Memory pressure in payments · 3 instances`.
 
 ![Notification using a custom title](./images/custom-title-notification.png)
 
 The template can use `labels.*` (the rule's labels plus the series labels), `state.value`, `state.values.*`, `rule.name`, and `rule.description`. If it renders empty, or still contains `{{` or `{%` because the template didn't render, the automatic title is used.
 
 The automatic title for a single rule is the alert name with its shared label values. For several rules grouped by labels, it's the group-by values with alert and instance counts. For an auto-correlated group, it's the correlation title with the instance count.
+
+## Set a custom subject line
+
+A `subject` annotation replaces the whole subject line of a notification. KloudMate adds nothing to it: no status, no workspace name, and no instance count. Use it when your inbox rules or ticket naming need a fixed format.
+
+To add one, open the rule in Advanced mode, expand **Custom annotations**, and add an annotation with the key `subject`.
+
+The subject replaces:
+
+- the email subject
+- the SNS subject
+- the Slack and Microsoft Teams notification text, which is what message previews and push notifications show
+- the Jira issue summary
+
+The message body still shows the title as its heading. KloudMate Incidents titles and the webhook payload's `group.title` don't change. The webhook payload carries the rendered subject in its top-level `subject` field. In a Jira channel, a `summary` set in the channel's field map still takes priority.
+
+### What a subject template can use
+
+A subject renders once for the whole group when the notification is sent, not once per alert instance. So it uses its own set of values:
+
+| Value | What it holds |
+|---|---|
+| `status` | `FIRING`, `RESOLVED`, `AUTO-CLOSED` or `RCA`. Reminders and new instances in a firing group also read `FIRING`. |
+| `event` | `opened`, `appended`, `repeat`, `resolved` or `rca_completed` |
+| `workspace.name` | The workspace name |
+| `labels.*` | The labels that every instance in the group has with the same value, such as the labels the routing rule groups by |
+| `severity` | The group's severity |
+| `instances` | The number of instances: firing ones for a firing notification, all of them otherwise |
+| `alerts` | The number of alert rules in the group |
+| `rule.name`, `rule.id` | The alert rule, only when the group has one rule |
+| `state.value` | The evaluated value, only when the group has one instance |
+
+`state.current_state`, `state.values.*`, `state.unit` and `rule.description` aren't available in a subject.
+
+### When the automatic subject is used instead
+
+The notification uses the automatic subject line when:
+
+- the template refers to a value the group doesn't have, for example `labels.host_name` in a group that spans several hosts, or `state.value` when more than one instance is firing
+- the rules in the group don't all have the same `subject` template
+- the template renders empty
+
+To use a label that only some groups have, test it with `if` or give it a `default`, for example `{{ labels.env | default: 'unknown' }}`.
+
+### Example
+
+With a routing rule that groups by `k8s_namespace_name`, set `subject` to:
+
+```liquid
+[{{ status }}] {{ labels.k8s_namespace_name }}: memory pressure on {{ instances }} pods
+```
+
+When three pods in `payments` are firing, the subject reads `[FIRING] payments: memory pressure on 3 pods`. When they recover, it reads `[RESOLVED] payments: memory pressure on 3 pods`.
+
+Include `{{ status }}` unless you want the firing and resolved notifications to have the same subject.
+
+To test a subject in the template editor, add `status`, `workspace`, `instances` and `alerts` to the sample JSON yourself. The editor's sample data is the per-instance context described in [Using Liquid templates](#using-liquid-templates).
 
 ## Dynamic severity
 

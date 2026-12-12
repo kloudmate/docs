@@ -34,7 +34,13 @@ Navigate to **Settings** > **Notification Channels**. The list shows each channe
 
 ![The notification type dropdown, listing Email, Slack, SNS, MS Teams, Webhook, Jira, ServiceNow, and KloudMate Incidents](./images/setting-up-notifications-1.png)
 
-Once created, the channel appears in the list. Open the more options (⋮) menu on a channel to **Edit**, **Turn off**, or **Delete** it.
+Once created, the channel appears in the list. Open the more options (⋮) menu on a channel to manage it. The actions depend on the channel type:
+
+- **Edit…** opens the form for that channel type, with the same settings you filled in when you created it. For example, you edit the address of an Email channel, the URL, body template, and headers of a Webhook, or the assignment group, impact, and urgency of a ServiceNow channel.
+- **Send test…** sends a sample event, such as **Alert opened**, to the channel so you can check that delivery works. ServiceNow channels don't have this action.
+- **Copy webhook secret** copies the signing secret of a Webhook channel. See [Webhook Signature Validation](#webhook-signature-validation).
+- **Turn off** stops the channel from sending notifications without deleting it. A channel that's turned off is marked **Off**, and its menu shows **Turn on** instead.
+- **Delete** removes the channel. If routing rules or reports still send to the channel, remove the channel from them or turn them off before you delete it.
 
 ![The more options menu on a channel row, with Edit, Turn off, and Delete](./images/setting-up-notifications-2.png)
 
@@ -88,7 +94,7 @@ Teams channels come from a team connected through the KloudMate app. Connect the
 
 ![The Webhook notification channel form, with Webhook Name, Webhook Url, and the Customize request body and headers option](./images/webhooks-1.png)
 
-KloudMate generates a secret for the channel and uses it to sign every request with an HMAC-SHA256 signature, so you can verify that a request came from KloudMate. With the **Admin** role, you can copy the secret from the channel list with **Copy Secret**.
+KloudMate generates a secret for the channel and uses it to sign every request with an HMAC-SHA256 signature, so you can verify that a request came from KloudMate. With the **Admin** role, you can copy the secret from the channel's more options (⋮) menu with **Copy webhook secret**.
 
 A webhook channel also sends alerts to a [workflow](../../../workflows/). Set the channel's URL to the workflow's webhook URL, then add the channel to a routing rule. Each notification then starts a run, with the alert group payload as the request body. See [Triggers](../../../workflows/triggers/#start-a-workflow-from-an-alert).
 

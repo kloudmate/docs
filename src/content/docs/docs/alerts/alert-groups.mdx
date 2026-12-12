@@ -119,7 +119,7 @@ The **Related** card lists clues to the cause from around the affected resources
 
 When a tooltip on this page lists alert rules, click a rule to open it in a new tab.
 
-![The Related card listing nodes with alerts, a connected resource with alerts, and other alerts on the affected resources, above the Instances, Alerts, Notifications, and Audit tabs](./images/alert-group-related.png)
+![The Related card listing other alerts on the affected resources and shared resources with no alerts, above the Instances, Alerts, Notifications, and Audit tabs](./images/alert-group-related.png)
 
 ### Tabs
 
@@ -127,14 +127,22 @@ Each tab shows how many items it holds, such as **Instances (7)**.
 
 - **Instances:** every unique alert instance in the group. See [Instances](#instances).
 - **Alerts:** one row per alert rule in the group, with its state, how many of its instances are firing, and when it was last seen. The alert name links to its rule when the alert is KloudMate-native.
+
+  ![The Alerts tab of an alert group, listing each alert rule with its condition, state, firing and total instances, and when it was last seen](./images/alert-group-alerts-tab.png)
+
 - **Notifications:** every notification sent for the group, reminders included, with each channel's result and a link to where it landed: the Slack thread, the Jira ticket, the KloudMate Incidents incident, and so on.
+
+  ![The Notifications tab of an alert group, listing new-instance notifications and reminders with each channel's result and a link to the ServiceNow incident](./images/alert-group-notifications-tab.png)
+
 - **Audit:** a timeline of the group's history, from when it opened to when it resolved. It records each notification and reminder sent, notifications suppressed by a silence or skipped, and investigations. For Auto-correlated groups, it also logs when the engine opened the group and when it correlated each alert.
 
-![The Audit tab of an alert group: a timeline of notifications sent, alerts correlated into the group, and a manual AI investigation](./images/alert-group-audit-tab.png)
+  ![The Audit tab of an alert group: a timeline of notifications sent and alerts correlated into the group](./images/alert-group-audit-tab.png)
 
 ### Instances
 
 The **Instances** tab lists the unique alert instances in this group. It opens on the **Firing** instances, or on **All** of them when the group is resolved. Filter it by **All**, **Firing**, or **Resolved**.
+
+![The Instances tab filtered to Firing, with the common labels and each instance's alert, host_name label, value, state, and time in that state](./images/alert-group-instances-tab.png)
 
 - **Common labels:** labels shared by every instance, so the per-row labels column only shows what varies.
 - **Columns:**

@@ -19,7 +19,7 @@ The connection signs in with a user name and password, so start by creating a us
 
 You need a ServiceNow admin to create the integration user. Use a dedicated user, not a person's account: every incident KloudMate opens or updates is recorded as that user's work, and a person's password changes would break the connection.
 
-The user needs the `itil` role. That role can read and write incidents and read assignment groups and users, which is everything the channel and the incident actions use. **Get Record** and **Search Records** on other tables, such as `change_request`, need the roles that can read those tables.
+The user needs the `itil` role. That role can read and write incidents and read assignment groups and users, which is everything the channel and the incident actions use. **Get Record** and **Search Records** on other tables, such as `sys_properties`, need the roles that can read those tables.
 
 The instance URL must use HTTPS, because the password travels with every request.
 
@@ -31,7 +31,7 @@ The instance URL must use HTTPS, because the password travels with every request
 
 2. Enter a **User ID**, for example `kloudmate_integration`, and a first and last name that make it obvious what the user is for.
 
-3. Select **Web service access only**. The user can then call the REST API but can't sign in to the ServiceNow UI.
+3. If the form has an **Identity type** field, set it to **Machine**. Otherwise, select **Web service access only**. Either way, the user is for the REST API, not for signing in to the ServiceNow UI.
 
 4. Click **Submit**, then open the user again.
 
@@ -78,9 +78,9 @@ You can connect more than one instance, for example production and a sub-product
 4. Under **Incident**, choose where incidents go:
    - **Assignment group** and **Caller**: search by name. Both are optional.
    - **Category**: optional.
-   - **Resolution code**: the close code set when an alert resolves the incident. Required.
+   - **Resolution code**: the close code set when an alert resolves the incident. Optional: without one, a recovery adds a work note and leaves the incident open.
 
-   An `itil` user can't read ServiceNow's choice lists, so **Category** and **Resolution code** show no options. Type the choice's value, not its label, exactly as ServiceNow stores it. ServiceNow doesn't reject a value it doesn't recognize: it leaves the field empty.
+   An `itil` user can't read ServiceNow's choice lists, so **Category** and **Resolution code** show no options. Type the choice's value, not its label, exactly as ServiceNow stores it. ServiceNow doesn't reject a value it doesn't recognize: it uses the instance's default category instead, which is **Inquiry / Help** on a new instance.
 
 5. Under **Impact and urgency**, map each alert severity to an impact and an urgency. **Any other severity** covers every severity you don't list, and events that have no severity. ServiceNow works out the priority from the two, as it does for an incident you open by hand.
 
@@ -100,13 +100,17 @@ KloudMate keeps one incident per alert group, issue, or check failure, and reads
 
 | When | No incident yet | Incident open | Incident resolved |
 |---|---|---|---|
-| An alert group opens, an issue is created, or a synthetic check fails | Opens one | Nothing | Reopens it, or opens a new one |
+| An alert group opens, an issue is created or regresses, or a synthetic check fails | Opens one | Nothing | Reopens it, or opens a new one |
 | More alerts join the alert group | Opens one | Adds a work note | Reopens it, or opens a new one |
 | Root cause analysis or an investigation completes | Opens one | Adds a work note | Adds a work note |
-| An issue gets a comment or changes status | Nothing | Adds a work note | Adds a work note |
+| An issue gets a comment, or is resolved or reopened | Nothing | Adds a work note | Adds a work note |
 | The alert group or the check recovers | Nothing | Adds a work note and resolves it with the resolution code | Nothing |
 
 **When an alert fires again on a resolved incident** decides between reopening the incident (it goes back to **In Progress** with a note saying it fired again) and opening a new one. An incident that's **Closed** or **Canceled**, or that was deleted, always gets a new one, because ServiceNow doesn't reopen a closed incident.
+
+The setting applies to the same alert group or issue firing again: more alerts join a group whose incident was resolved in ServiceNow, or a resolved issue regresses. A recovered alert group stays resolved, so when its alert rule fires again KloudMate opens a new alert group, and the channel opens a new incident for it.
+
+Ignoring an issue doesn't change its status, so it adds no work note.
 
 If the channel has no resolution code, a recovery adds a work note and leaves the incident open.
 
@@ -127,15 +131,15 @@ Updates in ServiceNow don't come back to KloudMate. Resolving or closing the inc
 
 ### Set other incident fields
 
-To fill in fields the form doesn't show, open **Set incident fields** and add a row per field. Pick the field, or type its column name, such as `u_environment` or `cmdb_ci`. The value is text or a Liquid placeholder over the event, for example:
+To fill in fields the form doesn't show, open **Set incident fields** and add a row per field. Pick the field, or type its column name, such as `u_environment` or `cmdb_ci`. A column name can differ from the label ServiceNow shows: **Resolution notes** is `close_notes`. ServiceNow ignores a column the incident table doesn't have, without an error. The value is text or a Liquid placeholder over the event, for example:
 
 ```liquid
-{{ group.labels.service }}
+{{ group.commonLabels.service }}
 ```
 
-Useful placeholders for an alert group are `group.labels.<label>`, `group.severity`, `group.title`, `group.url`, and `workspace.name`. [Notification payloads](../../notification-channels/#notification-payloads) lists the fields of every event. A field you set here wins over the same field set elsewhere on the form.
+Useful placeholders for an alert group are `group.commonLabels.<label>`, `group.severity`, `group.title`, `group.url`, and `workspace.name`. `commonLabels` holds the labels every alert in the group carries, so read a service or an environment from it. `group.labels` holds only the keys the routing rule groups on. [Notification payloads](../../notification-channels/#notification-payloads) lists the fields of every event. A field you set here wins over the same field set elsewhere on the form.
 
-A placeholder that has no value for an event, such as `group.labels.team` on an issue, leaves the field out of the incident, so a field the channel already sets keeps its value.
+A placeholder that has no value for an event, such as `group.commonLabels.team` on an issue, leaves the field out of the incident, so a field the channel already sets keeps its value.
 
 Reference fields such as `cmdb_ci` take the referenced record's `sys_id`, not its name.
 
@@ -145,14 +149,15 @@ The ServiceNow actions are listed under [Actions](../../../../workflows/actions/
 
 ## If something goes wrong
 
-To see why the last check failed, point to **Degraded** in the connections list. A channel whose last send failed is marked **Error** on the notification channels list.
+To see why the last check failed, point to **Degraded** in the connections list. Saving a connection checks it again only when its URL, user name, or password changed. To check it again without a change, select **Re-check** in its row menu. A channel whose last send failed is marked **Error** on the notification channels list.
 
 | You see | What to do |
 |---|---|
 | ServiceNow rejected the user name or password | The **User name** is the user's **User ID**, not an email address. Check it and the password, then update the connection with [Edit](../manage-connections/#edit). |
-| The user cannot read incidents: give it the itil role | Add the `itil` role to the integration user. |
-| The user cannot read the choice list: type the value | Expected for an `itil` user. Type the category or resolution code value. |
-| The user cannot read the field list: type a field name | Expected for an `itil` user. Type the column name under **Set incident fields**. |
+| No access to incidents. Add the itil role. | Add the `itil` role to the integration user. A user without it can sign in but reads no incidents. |
+| No access to this list. Type the value. | Expected for an `itil` user. Type the category or resolution code value. |
+| No access to the field list. Type a field name. | Expected for an `itil` user. Type the column name under **Set incident fields**. |
+| ServiceNow had an internal error (HTTP 500) | The instance failed the request. Select **Re-check** on the connection. If it keeps failing, check the instance in ServiceNow. |
 | The instance URL must start with https:// | Enter the URL with `https://`. |
 
 A free Personal Developer Instance hibernates when it's idle, and requests to it fail until you wake it from the ServiceNow developer site.
