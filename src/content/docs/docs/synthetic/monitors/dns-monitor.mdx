@@ -65,11 +65,11 @@ Metrics available to be monitored in Dashboard section
 
 | **Metric Name** <br />                                       | **Type** <br />    | **Description** <br /><br />                                         | **Labels**                                                                               |
 | ----------------------------------------------------------- | ----------------- | ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| kloudmate\_synthetic\_check\_dns\_resolve\_time<br /><br /> | Gauge<br /><br /> | Time taken to resolve the DNS query<br /><br />                     | check\_id, check\_name, check\_type, target, workspace\_id, location<br />               |
-| kloudmate\_synthetic\_check\_dns\_query\_time<br /><br />   | Gauge<br /><br /> | Time taken for a specific DNS query<br /><br />                     | check\_id, check\_name, check\_type, target, workspace\_id, location, record\_type<br /> |
-| kloudmate\_synthetic\_check\_dns\_record\_count<br /><br /> | Gauge<br /><br /> | The number of records returned for a specific DNS query<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location, record\_type<br /> |
+| kloudmate\_synthetic\_check\_dns\_resolve\_time<br /><br /> | Gauge<br /><br /> | Time taken to resolve the DNS query<br /><br />                     | monitor\_id, check\_name, check\_type, target, is\_planned, location<br />               |
+| kloudmate\_synthetic\_check\_dns\_query\_time<br /><br />   | Gauge<br /><br /> | Time taken for a specific DNS query<br /><br />                     | monitor\_id, check\_name, check\_type, target, is\_planned, location, record\_type<br /> |
+| kloudmate\_synthetic\_check\_dns\_record\_count<br /><br /> | Gauge<br /><br /> | The number of records returned for a specific DNS query<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location, record\_type<br /> |
 
-| kloudmate\_synthetic\_check\_request\_duration<br /><br /> | Gauge<br /><br /> | The total time taken for the primary operation of the check (e.g., HTTP request, DNS query, gRPC call).<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location |
+| kloudmate\_synthetic\_check\_request\_duration<br /><br /> | Gauge<br /><br /> | The total time taken for the primary operation of the check (e.g., HTTP request, DNS query, gRPC call).<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location |
 | ---------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 
 ***

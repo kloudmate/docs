@@ -59,9 +59,9 @@ Metrics available to be monitored in Dashboard section
 
 | **Metric Name** <br />                                            | **Type** | **Description** <br />                               | **Labels**<br />                                                 |
 | ---------------------------------------------------------------- | ----------------- | --------------------------------------------------- | ---------------------------------------------------------------- |
-| kloudmate\_synthetic\_check\_ssl\_cert\_expiry\_days<br /><br /> | Gauge<br /><br /> | Days until the SSL certificate expires.<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id<br /> |
+| kloudmate\_synthetic\_check\_ssl\_cert\_expiry\_days<br /><br /> | Gauge<br /><br /> | Days until the SSL certificate expires.<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned<br /> |
 
-| kloudmate\_synthetic\_check\_connect\_time<br /><br /> | Gauge<br /><br /> | Time taken to establish a connection. Applicable to HTTP, TCP, UDP, WebSocket, and SSL checks.<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location |
+| kloudmate\_synthetic\_check\_connect\_time<br /><br /> | Gauge<br /><br /> | Time taken to establish a connection. Applicable to HTTP, TCP, UDP, WebSocket, and SSL checks.<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location |
 | ------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 
 ***

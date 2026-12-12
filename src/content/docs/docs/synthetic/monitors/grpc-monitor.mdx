@@ -72,10 +72,10 @@ Metrics available to be monitored in Dashboard section
 
 | **Metric Name** <br /><br />                                   | **Type** <br /><br /> | **Description** <br /><br />                               | **Labels**<br /><br />                                                             |
 | ------------------------------------------------------------- | -------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| kloudmate\_synthetic\_check\_grpc\_response\_time<br /><br /> | Gauge<br /><br />    | Time taken for the gRPC call<br /><br />                  | check\_id, check\_name, check\_type, target, workspace\_id, location<br />         |
-| kloudmate\_synthetic\_check\_grpc\_status\_code<br /><br />   | Gauge<br /><br />    | The gRPC status code returned by the service.<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location, grpc\_method |
+| kloudmate\_synthetic\_check\_grpc\_response\_time<br /><br /> | Gauge<br /><br />    | Time taken for the gRPC call<br /><br />                  | monitor\_id, check\_name, check\_type, target, is\_planned, location<br />         |
+| kloudmate\_synthetic\_check\_grpc\_status\_code<br /><br />   | Gauge<br /><br />    | The gRPC status code returned by the service.<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location |
 
-| kloudmate\_synthetic\_check\_request\_duration<br /><br /> | Gauge<br /><br /> | The total time taken for the primary operation of the check (e.g., HTTP request, DNS query, gRPC call).<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location |
+| kloudmate\_synthetic\_check\_request\_duration<br /><br /> | Gauge<br /><br /> | The total time taken for the primary operation of the check (e.g., HTTP request, DNS query, gRPC call).<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location |
 | ---------------------------------------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 
 ***

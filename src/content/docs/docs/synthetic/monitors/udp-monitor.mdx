@@ -62,13 +62,13 @@ Metrics available to be monitored in Dashboard section
 
 | **Metric Name** <br /><br />                                   | **Type** <br /><br /> | **Description** <br /><br />                                          | **Labels**<br /><br />                                                     |
 | ------------------------------------------------------------- | -------------------- | -------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| kloudmate\_synthetic\_check\_network\_write\_time<br /><br /> | Gauge<br /><br />    | Time taken to write to the connection (for TCP and UDP)<br /><br />  | check\_id, check\_name, check\_type, target, workspace\_id, location<br /> |
-| \_kloudmate\_synthetic\_chec\_network\_read\_time<br /><br /> | Gauge<br /><br />    | Time taken to read from the connection (for TCP and UDP)<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location<br /> |
+| kloudmate\_synthetic\_check\_network\_write\_time<br /><br /> | Gauge<br /><br />    | Time taken to write to the connection (for TCP and UDP)<br /><br />  | monitor\_id, check\_name, check\_type, target, is\_planned, location<br /> |
+| \_kloudmate\_synthetic\_chec\_network\_read\_time<br /><br /> | Gauge<br /><br />    | Time taken to read from the connection (for TCP and UDP)<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location<br /> |
 
-| kloudmate\_synthetic\_check\_connect\_time<br /><br />           | Gauge<br /><br /> | Time taken to establish a connection. Applicable to HTTP, TCP, UDP, WebSocket, and SSL checks.<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location       |
+| kloudmate\_synthetic\_check\_connect\_time<br /><br />           | Gauge<br /><br /> | Time taken to establish a connection. Applicable to HTTP, TCP, UDP, WebSocket, and SSL checks.<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location       |
 | ---------------------------------------------------------------- | ----------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| \_kloudmate\_synthetic\_check\_time\_to\_first\_byte<br /><br /> | Gauge<br /><br /> | Time to the first byte. Applicable to HTTP, TCP, and UDP checks.<br /><br />                               | check\_id, check\_name, check\_type, target, workspace\_id, location<br /> |
-| kloudmate\_synthetic\_check\_response\_size\_bytes<br /><br />   | Gauge<br /><br /> | The size of the response in bytes. Applicable to HTTP, TCP, and UDP checks.<br /><br />                    | check\_id, check\_name, check\_type, target, workspace\_id, location       |
+| \_kloudmate\_synthetic\_check\_time\_to\_first\_byte<br /><br /> | Gauge<br /><br /> | Time to the first byte. Applicable to HTTP, TCP, and UDP checks.<br /><br />                               | monitor\_id, check\_name, check\_type, target, is\_planned, location<br /> |
+| kloudmate\_synthetic\_check\_response\_size\_bytes<br /><br />   | Gauge<br /><br /> | The size of the response in bytes. Applicable to HTTP, TCP, and UDP checks.<br /><br />                    | monitor\_id, check\_name, check\_type, target, is\_planned, location       |
 
 ***
 
