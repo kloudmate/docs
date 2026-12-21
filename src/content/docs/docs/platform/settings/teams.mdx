@@ -10,7 +10,7 @@ import { Steps } from '@astrojs/starlight/components';
 
 A team gives everyone in it the same workspace roles. Instead of setting a role for each member in each workspace, you add people to a team and give the team access once. For example, a `Platform` team can be **Developer** in every workspace and **Admin** in every workspace tagged `prod`.
 
-Teams are available on every plan. A team can have up to 1,000 members and 100 access entries.
+Teams are available on every plan. A team can have up to 1,000 members and 100 entries under **Access**.
 
 ## Create a team
 
@@ -22,7 +22,7 @@ Teams are available on every plan. A team can have up to 1,000 members and 100 a
 
 3. Enter a **Name**, and optionally a **Description**.
 
-4. Under **Members**, add the people who should get the team's roles. Owners aren't listed, because they already have every workspace.
+4. Under **Members**, add the people who need the team roles. Owners aren't listed. They already have every workspace.
 
 5. Under **Access**, pick a role on each row the team needs: **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../roles/custom-roles/). Leave the other rows empty.
 
@@ -30,43 +30,43 @@ Teams are available on every plan. A team can have up to 1,000 members and 100 a
 
 </Steps>
 
-To add several members from the Users list in one go, select them and use [**Add to team**](../users-permissions/#change-access-for-several-users-at-once).
+You can also add several members at once from the Users list with [**Add to team**](../users-permissions/#change-access-for-several-users-at-once).
 
 ## Choose where a team has access
 
 - **All workspaces** covers every workspace in the organization, including workspaces added later.
-- **A tag** covers every workspace that carries that [workspace tag](../workspaces/#tag-workspaces), now or later. When you add the tag to another workspace, the team gets that workspace too. When you remove the tag, the team loses it.
+- **A tag** covers every workspace that carries that [workspace tag](../workspaces/#tag-workspaces), now or later. The team gets a workspace when you add the tag to it, and loses the workspace when you remove the tag.
 - **A workspace** covers that workspace only.
 
 A tag appears in the list after you add it to at least one workspace, so tag your workspaces first.
 
-To give the same role in many workspaces, search for them and use **Set role for N shown**. It sets the single-workspace rows only, and leaves the **All workspaces** and tag rows as they are. See [Set one role in many workspaces](../users-permissions/#set-one-role-in-many-workspaces).
+To give the same role in many workspaces, search for them first. Then use **Set role for N shown**. It skips the **All workspaces** and tag rows. See [Set one role in many workspaces](../users-permissions/#set-one-role-in-many-workspaces).
 
 ## How roles combine
 
-A member can get more than one role in the same workspace: one set directly on the member, and one from each team they're in. Only one of them applies:
+A member can have more than one role in the same workspace: a **direct role**, set on the member in **Edit user** or **Manage access**, and a **team role** from each team they're in. Only one of them applies:
 
-- **A role set directly always wins**, even when a team gives a higher one. For example, a member you set to **Viewer** in `staging` stays a Viewer there, even if their team gives **Admin** in every workspace.
+- **A direct role always wins**, even over a higher team role. For example, if you give a member a direct role of **Viewer** in `staging`, they stay a Viewer there even if their team gives **Admin** in every workspace.
 - Otherwise, if one role includes every permission of the others, that role applies. **Admin** includes everything **Developer** can do, so in the `Platform` example above, members are Admins in the `prod` workspaces and Developers everywhere else.
 - If the roles overlap and neither includes the other, the role with more permissions applies. This can happen with custom roles.
 
-In **Edit user** and **Manage access**, a role from a team shows as **Developer via Platform** under the workspace or the member. You change it on the team.
+In **Edit user** and **Manage access**, a team role shows under the workspace or the member as, for example, **Developer via Platform**. Change it on the team.
 
 ## Edit or delete a team
 
 On the **Teams** tab, open the **Actions** menu on the team's row and click **Edit** or **Delete**.
 
-Removing a member, deleting a team, or changing a team's access takes away only the roles that this team gave. Roles set directly on a member stay, and so do roles from their other teams.
+When you remove a member, delete a team, or change a team's access, members lose only the team roles that this team gave. Their direct roles stay, and so do roles from their other teams.
 
-If someone else saves the same team while you're editing it, your save is refused. Reopen the team to see their changes, then make yours again.
+If someone else saves the same team while you're editing it, KloudMate refuses your save. Reopen the team to see their changes. Then make your edits again.
 
-A custom role can't be deleted while a team or a member still uses it. Change the team's access first, then [delete the role](../roles/custom-roles/#edit-or-delete-a-custom-role).
+You can't delete a custom role while a team or a member still uses it. Remove the role from the team's access first. Then [delete the role](../roles/custom-roles/#edit-or-delete-a-custom-role).
 
 ## Limits for Admins
 
-Owners and organization Admins can create, edit, and delete teams. The rules in [Who can do what](../users-permissions/#who-can-do-what) apply to a team's access too, so an Admin can give only roles up to the ones they hold in a workspace.
+Owners and organization Admins can create, edit, and delete teams. The rules in [Who can do what](../users-permissions/#who-can-do-what) also apply to a team's access. For example, an Admin can give a team a role only up to their own role in each workspace.
 
-Nobody can add themselves to a team, and only an Owner can add a Billing admin. If you're an Admin and a team includes a Billing admin or you, its access is read-only for you and you can't delete the team. Ask an Owner to change it.
+Nobody can add themselves to a team, and only an Owner can add a Billing admin. If you're an Admin and a team includes a Billing admin or you, the team's access is read-only for you and you can't delete the team. Ask an Owner to change or delete it.
 
 ## Next steps
 

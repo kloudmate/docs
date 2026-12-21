@@ -6,11 +6,11 @@ sidebar:
   order: 2
 ---
 
-Workspaces let you organize data sources, services, and users by environment, team, or ownership boundary. A workspace is also the boundary for access: everyone with a role in a workspace sees all of its data. See [Roles and permissions](../roles/).
+Use workspaces to keep data and users apart, for example by environment (production and staging) or by the group that owns a set of services. A workspace is also the boundary for access: everyone with a role in a workspace sees all of its data. See [Roles and permissions](../roles/).
 
 ## Manage Workspaces
 
-You create your first workspace during [initial setup](../../../getting-started/setting-up-kloudmate/). After that, manage additional workspaces from **Settings → Workspaces**.
+You create your first workspace during [initial setup](../../../getting-started/setting-up-kloudmate/). After that, manage your workspaces from **Settings → Workspaces**.
 
 From this page, you can:
 
@@ -27,11 +27,11 @@ An Owner or an organization Admin can add, tag, rename, or delete a workspace, a
 
 ## Create a Workspace
 
-Click **Add Workspace** to start a three-step wizard that creates the workspace and confirms data is flowing into it, rather than just naming an empty workspace.
+Click **Add Workspace** to start a wizard that creates the workspace and confirms that data reaches it.
 
 You get the Admin role in the workspace you create. Owners already have it in every workspace.
 
-1. **Workspace.** Name the new workspace. The stack details from your organization's setup carry over. To give people access right away, pick a workspace under **Copy access from**. See [Copy access from another workspace](#copy-access-from-another-workspace).
+1. **Workspace.** Name the new workspace. The stack details from your organization's setup carry over. To copy who has access from an existing workspace, pick it under **Copy access from**. See [Copy access from another workspace](#copy-access-from-another-workspace).
 
    ![Add a workspace wizard, step 1: naming the new workspace](./images/workspaces-create-step1.png)
 
@@ -53,31 +53,30 @@ You get the Admin role in the workspace you create. Owners already have it in ev
 
 ### Copy Access from Another Workspace
 
-In the first step of **Add Workspace**, pick a source workspace under **Copy access from**:
+In the first step of **Add Workspace**, pick a source workspace under **Copy access from**. Everyone with a direct role in the source workspace gets the same role in the new workspace. The new workspace also gets the source's [tags](#tag-workspaces), so teams with access on those tags reach it too. Teams with **All workspaces** access reach it anyway.
 
-- Everyone with a role set directly in the source workspace gets the same role in the new workspace.
-- The new workspace gets the source's [tags](#tag-workspaces), so teams with access on those tags reach it too.
-- Teams with **All workspaces** access reach the new workspace anyway.
-
-The list offers only workspaces where you have a role. Leave **Nobody else** selected to start with only your own access.
+The list offers only workspaces where you have a role. To start with only your own access, leave **Nobody else** selected.
 
 ## Tag Workspaces
 
-Tags group workspaces so a [team](../teams/) can get access to all of them at once. For example, tag every production workspace `prod`, then give the on-call team **Developer** on the `prod` tag.
+Tag workspaces to give a [team](../teams/) access to all of them at once. For example, tag every production workspace `prod`, then give the on-call team **Developer** on the `prod` tag.
 
-Add or remove tags in the **Tags** column on **Settings → Workspaces**. A workspace can carry up to 20 tags. Each tag can be up to 40 characters and can't contain a comma. Tags are stored in lowercase, so `Prod` and `prod` are the same tag.
+Add or remove tags in the **Tags** column on **Settings → Workspaces**. A workspace can carry up to 20 tags. Each tag can be up to 40 characters and can't contain a comma. KloudMate saves tags in lowercase, so `Prod` and `prod` are the same tag.
 
-Adding a tag gives the workspace to every team that has access on that tag. Removing the tag takes that access away again. Roles set directly on members don't change.
+When you add a tag to a workspace, every team with access on that tag gets the workspace. The teams lose it again when you remove the tag. Direct roles don't change.
 
 ## Manage Access to a Workspace
 
-Use **Manage access** to set every member's role in one workspace from a single list.
+**Manage access** sets every member's direct role in one workspace from a single list.
 
-1. Open the **⋯** menu on the workspace's row and choose **Manage access**.
-2. Pick a role for each member, or **No access**.
-3. Click **Save**.
+1. Open the **⋯** menu on the workspace's row.
+2. Choose **Manage access**.
+3. Pick a role for each member, or **No access**.
+4. Click **Save**.
 
-The roles you set here are roles set directly on each member. Selecting **No access** removes a member's direct role in this workspace, but roles from their teams stay. A role from a team shows under the member's name, and you change it on the [team](../teams/#edit-or-delete-a-team). The rules in [Who can do what](../users-permissions/#who-can-do-what) apply here too.
+**No access** removes a member's direct role in this workspace, and their team roles stay. A team role shows under the member's name. Change it on the [team](../teams/#edit-or-delete-a-team).
+
+The rules in [Who can do what](../users-permissions/#who-can-do-what) apply here too. For example, if you're an organization Admin with no role in this workspace, **Manage access** is read-only for you.
 
 ## Rename or Delete a Workspace
 
@@ -87,9 +86,9 @@ Open the **⋯** menu on a workspace's row and choose **Rename** or **Delete**. 
 
 ## Switch Between Workspaces
 
-Click the workspace selector in the top-left corner of the interface to switch context. If you belong to multiple organizations, the switcher groups workspaces by organization so you can jump between them without signing out.
+To switch workspaces, click the workspace selector in the top-left corner. If you belong to more than one organization, the switcher groups workspaces by organization, and you can switch between organizations without signing out.
 
-Type to search by workspace or organization name, then use the arrow keys and press Enter to switch. If you can open eight or more workspaces, a **Recent** list at the top shows the workspaces you used last.
+To find a workspace, type part of its name or its organization's name. Move to it with the arrow keys, then press Enter. If you can open eight or more workspaces, a **Recent** list at the top shows the workspaces you used last.
 
 ![Workspace switcher, grouping workspaces by organization](./images/workspaces-switcher.png)
 
