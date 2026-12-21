@@ -12,6 +12,12 @@ Use **Settings → Users** to invite people to your organization and decide what
 
 Each person has an organization role (**Owner**, **Admin**, **Billing admin**, or **User**) and a role in each workspace. For what each role can do, see [Roles and permissions](../roles/).
 
+## Where workspace roles come from
+
+A member gets workspace roles in two ways: set directly on the member, or from a [team](../teams/) they belong to. Owners have every workspace and need neither.
+
+If a member gets more than one role in the same workspace, a role set directly always wins over a team's. Between team roles, the role with the most access applies. See [How roles combine](../teams/#how-roles-combine) for the details.
+
 ![The Users list, showing each member's email, organization role, and workspace roles](./images/users-list.png)
 
 ## Invite users
@@ -52,16 +58,38 @@ Only an Owner can resend an invitation for an Owner or a Billing admin. You can 
 
 2. Open the actions menu on the user's row and click **Edit**.
 
-3. Change the **Organization role**, or the **Role** in each workspace. Select **No access** to remove the user from a workspace.
+3. Change the **Organization role**, or the role in each workspace. Select **No access** to remove the role set directly in a workspace.
 
 4. Click **Save**.
 
 </Steps>
 
-These rules apply to every change:
+Each workspace shows the role set directly on the member. A role from a team shows under the workspace as, for example, **Developer via Platform**, and you change it on the [team](../teams/#edit-or-delete-a-team). Setting a direct role overrides the team's role in that workspace. Selecting **No access** removes only the direct role, so a member who gets a role from a team keeps it.
 
-- Only an Owner can make someone an Owner or a Billing admin, change their role, or remove them.
-- Nobody can change their own roles. Ask an Owner or an Admin.
+If you make a member an Owner, the workspace roles set directly on them are kept. They apply again if you change the member back to **User**.
+
+### Set one role in many workspaces
+
+The same role list appears in **Edit user**, [**Manage access**](../workspaces/#manage-access-to-a-workspace), the team editor, the invite dialog, and the [SSO defaults](../sso/provisioning-and-enforcement/#choose-the-roles-and-teams-for-new-accounts). Type in the search field to narrow the rows, then use **Set role for N shown** to give every row shown the same role. For example, search for `prod`, then set **Viewer** on every workspace that matches.
+
+**Set role for N shown** skips rows you can't change and roles that come from a team. In the team editor, it also skips the **All workspaces** and tag rows.
+
+## Change access for several users at once
+
+Select members with the checkboxes in the Users list, then pick an action:
+
+- **Add workspace access** gives the selected members a role in the workspaces you choose. The role replaces their direct role in that workspace, and their other workspaces stay as they are. A member whose team already gives as much access in that workspace keeps the team's role.
+- **Add to team** adds the selected members to a [team](../teams/).
+
+Both actions skip Owners and your own account. If you aren't an Owner, they also skip Billing admins.
+
+## Who can do what
+
+Owners and organization Admins can invite and remove members, change their roles, manage [teams](../teams/), and set [workspace access](../workspaces/#manage-access-to-a-workspace). These rules apply to every change:
+
+- Nobody can change their own roles, including their workspace roles. Ask an Owner or an Admin.
+- Only an Owner can make someone an Owner or a Billing admin, change an Owner's or a Billing admin's roles, or remove them.
+- An Admin can give only roles up to the one they hold in that workspace. For example, an Admin who is a **Developer** in `prod` can give **Developer** or **Viewer** there, but not **Admin**.
 - An organization always has at least one Owner. To change the role of the only Owner, make another member an Owner first.
 
 ## Remove a user
@@ -70,10 +98,11 @@ Open the actions menu on the user's row, click **Edit**, then click **Remove use
 
 ## Add users through single sign-on
 
-If your organization uses single sign-on, people can get an account the first time they sign in through your identity provider. You pick the organization role and the workspace roles that those new accounts get. See [Provisioning & enforcement](../sso/provisioning-and-enforcement/).
+If your organization uses single sign-on, people can get an account the first time they sign in through your identity provider. You pick the organization role, the teams, and the workspace roles that those new accounts get. See [Provisioning & enforcement](../sso/provisioning-and-enforcement/).
 
 ## Related
 
+- [Teams](../teams/)
 - [Roles and permissions](../roles/)
 - [Custom roles](../roles/custom-roles/)
 - [Workspaces](../workspaces/)

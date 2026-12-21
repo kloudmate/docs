@@ -24,12 +24,16 @@ In the **User provisioning** card on **Settings → Single Sign-On**, pick a mod
 
 You can switch modes at any time. Switching to JIT doesn't retroactively add anyone — accounts are created as people sign in.
 
-### Choose the roles for new accounts
+### Choose the roles and teams for new accounts
 
-With **Just-in-time (JIT)**, you pick the roles that each new account gets, under **Assign auto-provisioned users role and permissions**:
+With **Just-in-time (JIT)**, you pick what each new account gets, under **Assign auto-provisioned users role and permissions**:
 
-- Select **Owner** or **User** as the organization role.
-- For **User**, pick a role in each workspace: **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../../roles/custom-roles/). Pick a role in at least one workspace, or you can't save.
+- Select **User** or **Owner** as the organization role. An Owner has every workspace, so there's nothing else to pick.
+- For **User**, pick default **Teams**, a role in each workspace, or both. New users join those [teams](../../teams/) and get their roles. A workspace role can be **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../../roles/custom-roles/).
+
+You can't save until you pick at least one workspace role or a team that gives access. A workspace role you pick here is set directly on the new user, so it wins over a team's role in that workspace.
+
+If you switch to **Invite only**, these defaults are kept, and they apply again when you turn JIT back on.
 
 To change a person's roles after their first sign-in, edit them on [**Settings → Users**](../../users-permissions/#change-a-users-roles). See [Roles and permissions](../../roles/) for what each role can do.
 
