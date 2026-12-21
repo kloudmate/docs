@@ -39,14 +39,14 @@ To change a person's roles after their first sign-in, edit them on [**Settings �
 
 ## How enforcement works
 
-Once SSO is set up, enforcement is **scoped to your verified domains**. The rules:
+Once SSO is set up, enforcement applies only to your verified domains.
 
-- **Members on a verified domain must use SSO.** If someone whose email is on a verified domain tries to sign in with a password, KloudMate blocks the password path and sends them to your IdP instead. They never see an "invalid password" error — they're sent straight to your IdP.
-- **The owner keeps password access.** As the owner, you can always sign in with your password, even after enforcement is on. This is a deliberate lockout-safety fallback: if your IdP connection breaks, you can still get in and fix it.
-- **External and guest collaborators are not forced through your IdP.** A collaborator whose email is on a different domain — a contractor on their own company's domain, for example — keeps normal password login. Your IdP only governs your own domains.
+- **Members on a verified domain must use SSO.** If someone with an email on a verified domain tries to sign in with a password, KloudMate sends them to your IdP instead. They don't see an "invalid password" error.
+- **The owner keeps password access.** As the owner, you can still sign in with your password after enforcement is on. If your IdP connection breaks, you can sign in this way and fix it.
+- **Guests and outside collaborators keep password sign-in.** For example, a contractor whose email is on their own company's domain signs in with a password as before. Your IdP only covers your own domains.
 
 :::caution
-Before you rely on enforcement, confirm you can complete a full SSO sign-in with a test account on your domain. Keep your owner password available until you've verified the round trip works end to end — that password is your way back in if the IdP connection has a problem.
+Before you rely on enforcement, sign in through SSO with a test account on your domain. Keep your owner password until that test sign-in works. If the IdP connection fails, the password is how you get back in.
 :::
 
 ## Related
