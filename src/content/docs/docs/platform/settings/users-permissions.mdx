@@ -33,9 +33,12 @@ Owners have every workspace and need neither. If a member has more than one role
 
 3. Under **Email addresses**, type or paste up to 50 addresses, separated by commas, semicolons, spaces, or new lines. You can also paste a list from a mail client, such as `Jane Doe <jane@example.com>`. Each address gets one invitation, and people already in the organization don't get one.
 
-4. Under **Organization role**, select the role everyone on the list gets: **User**, **Billing admin**, **Admin**, or **Owner**. An Owner is an Admin in every workspace, so you don't pick workspace roles for an Owner. Only an Owner can pick **Owner** or **Billing admin**.
+4. Under **Organization role**, select the role everyone on the list gets: **User**, **Billing admin**, **Admin**, or **Owner**. An Owner is an Admin in every workspace, so you don't pick teams or workspace roles for an Owner. Only an Owner can pick **Owner** or **Billing admin**.
 
-5. If you didn't select **Owner**, pick a role in each workspace the people on the list need: **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../roles/custom-roles/). Leave **No access** in the other workspaces. Pick a role in at least one workspace. Everyone on the list gets the same workspace roles.
+5. If you didn't select **Owner**, choose what the people on the list can reach. Pick at least one team that gives a workspace role, or a role in at least one workspace. Everyone on the list gets the same teams and workspace roles.
+
+   - Under **Teams**, pick the [teams](../teams/) they join when they accept. They get each team's workspace roles.
+   - In the workspace list, pick a role in each workspace they need outside their teams: **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../roles/custom-roles/). Leave **No access** in the other workspaces. A role you pick here [wins over a team's role](../teams/#how-roles-combine) in that workspace.
 
 6. Click **Submit**.
 
@@ -50,7 +53,8 @@ Each person gets an invitation by email. After they sign in, they can also accep
 Invitations that haven't been accepted yet are on the **Invitations** tab. An invitation expires 7 days after you send it.
 
 - To send an invitation again, click **Resend**. This works on an expired invitation too. The person gets the invitation by email again, and it's valid for another 7 days.
-- To change the roles on an invitation, invite the same email address again with the new roles.
+- To change the roles or teams on an invitation, invite the same email address again with the new ones. They replace everything on the earlier invitation.
+- If you delete a team, the people you invited to it still get the rest of their invitation.
 - To cancel an invitation, click its delete icon.
 
 Only an Owner can resend an invitation for an Owner or a Billing admin. You can resend the same invitation once a minute at most.
