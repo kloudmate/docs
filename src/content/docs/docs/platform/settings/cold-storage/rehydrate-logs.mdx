@@ -1,18 +1,18 @@
 ---
 title: "Rehydrate archived logs"
-description: "Load a time range of archived logs from your S3 bucket back into KloudMate and search it in the Log Explorer for 7 or 14 days."
+description: "Load a time range of archived logs from your bucket back into KloudMate and search it in the Log Explorer for 7 or 14 days."
 sidebar:
   label: "Rehydrate archived logs"
-  order: 3
+  order: 6
 ---
 
 import { Steps } from '@astrojs/starlight/components';
 
-Rehydration loads a time range from your S3 archive back into KloudMate, so you can search logs that are older than your retention in the Log Explorer. A rehydration stays searchable for 7 or 14 days, then KloudMate removes it.
+Rehydration loads a time range from your archive back into KloudMate, so you can search logs that are older than your retention in the Log Explorer. A rehydration stays searchable for 7 or 14 days, then KloudMate removes it.
 
 You need the **Admin** role to start, cancel, or delete a rehydration. Everyone in the workspace, including Viewers, can see rehydrations and search them.
 
-Only hours that have already been [archived](../archive-logs-to-s3/) can be loaded. The **Coverage** table on the **Archive** tab shows which days are in the archive.
+Only hours that have already been archived can be loaded. The [**Coverage**](../manage-the-archive/#coverage) table on the **Archive** tab shows which days are in the archive.
 
 ## Start a rehydration
 
@@ -39,7 +39,7 @@ You can start one from either place:
 
 </Steps>
 
-The estimate shows the rows and size that will load, how long loading will take, when it will start, how long it stays searchable, and the **Cost**. The cost is paid from your monthly usage budget first. **Size** shows both the volume originally ingested, which the charge is based on, and the amount read from S3.
+The estimate shows the rows and size that will load, how long loading will take, when it will start, how long it stays searchable, and the **Cost**. The cost is paid from your monthly usage budget first. **Size** shows both the volume originally ingested, which the charge is based on, and the amount read from your bucket.
 
 Filtering by service narrows what you load and search, but it doesn't reduce the estimate or the charge. Both cover every service in each hour, because the archive is read an hour at a time.
 
@@ -118,16 +118,22 @@ Either way, the hours that already loaded are still charged.
 
 Rehydration is charged per GB, measured on the volume the workspace originally ingested for each hour that loads. The rate is on [kloudmate.com/pricing](https://www.kloudmate.com/pricing). Each hour is charged as it loads, so hours that fail to load aren't charged. The charge appears on your KloudMate bill as **Log Rehydration**.
 
-AWS bills your account separately for the data read out of S3. That cost isn't part of the estimate's **Cost**, but the estimate shows the size read from S3, so you can work it out from AWS's data transfer pricing.
+Your cloud provider bills your account separately for the data read out of your bucket. That cost isn't part of the estimate's **Cost**, but the estimate shows the size read, so you can work it out from the provider's data transfer and retrieval pricing.
 
-## Logs in Glacier storage classes
+## Logs in archive storage classes
 
-Rehydration reads the archived files directly from your bucket. It can't read files that a lifecycle rule has moved to S3 Glacier Flexible Retrieval or S3 Glacier Deep Archive, or to the Archive Access or Deep Archive Access tier of S3 Intelligent-Tiering. Files in S3 Standard, Glacier Instant Retrieval, and the other storage classes load directly.
+Rehydration reads the archived files directly from your bucket, so it can't read files that have to be restored first:
 
-The estimate doesn't check storage classes, so it still counts those hours in its rows and charge. When loading reaches one of them, that hour fails right away with a reason saying its files are in a Glacier storage class. You aren't charged for it, and the rest of the range keeps loading.
+| Cloud | Can't be read until you restore them | Load directly |
+| --- | --- | --- |
+| **AWS** | S3 Glacier Flexible Retrieval, S3 Glacier Deep Archive, and the Archive Access and Deep Archive Access tiers of S3 Intelligent-Tiering | S3 Standard, Glacier Instant Retrieval, and the other storage classes |
+| **Google Cloud** | None | Every storage class, including Archive |
+| **Azure** | The Archive access tier | The Hot, Cool, and Cold tiers |
 
-To search those hours, restore their files in S3, then rehydrate the range again. A new rehydration can't overlap an active one in the same workspace, so delete the first rehydration or wait for it to expire.
+The estimate doesn't check storage classes, so it still counts those hours in its rows and charge. When loading reaches one of them, that hour fails right away with the reason. You aren't charged for it, and the rest of the range keeps loading.
+
+To search those hours, restore the files in S3, or move them to the Hot, Cool, or Cold tier in Azure. Then rehydrate the range again. A new rehydration can't overlap an active one in the same workspace, so delete the first rehydration or wait for it to expire.
 
 :::tip
-If you might want to rehydrate logs later, keep them in S3 Standard or Glacier Instant Retrieval. Glacier Instant Retrieval costs less to store and loads without a restore.
+If you might want to rehydrate logs later, choose a storage class that loads directly. On AWS, Glacier Instant Retrieval costs less to store than S3 Standard and loads without a restore.
 :::

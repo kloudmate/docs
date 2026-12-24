@@ -1,0 +1,81 @@
+---
+title: "Manage the archive"
+description: "Check that log exports are working, see how archived files are laid out, and replace, disable, or delete the archive."
+sidebar:
+  label: "Manage the archive"
+  order: 5
+---
+
+After you connect a bucket, the **Archive** tab in **Settings → Cold Storage** shows whether exports are working and which days are in the archive. This page applies to S3, Google Cloud Storage, and Azure. On Azure, "bucket" means your container.
+
+## Check archive status
+
+The bucket shows one of these states:
+
+- **Archiving**: verified and exporting.
+- **Not working**: KloudMate can't write to the bucket. Exports are paused, and the reason is shown with its fix. See [Troubleshoot Cold Storage](../troubleshooting/).
+- **Setup incomplete**: the bucket hasn't been verified yet. Click **Finish setup** to continue where you left off.
+- **Disabled**: exports are turned off.
+
+![The Archive tab: the connected bucket marked Archiving, two previous buckets, and the Coverage table](./images/archive-tab.png)
+
+### Coverage
+
+The **Coverage** table shows the export status of each UTC day for the last 30, 90, or 400 days:
+
+- **Archived**: every hour with logs has been exported.
+- **In progress**: some hours are still waiting to be exported.
+- **No logs**: the day had no logs.
+- **Failed**: some hours failed to export. KloudMate retries them once a day while they're still within the workspace's retention.
+- **Expired**: some hours left retention before they could be exported. They aren't in the archive.
+
+A day shows its worst status, so one failed hour marks the whole day as **Failed**.
+
+## When logs are exported
+
+- Each hour is exported about 2 hours after it ends, so logs that arrive a little late are included.
+- Once a day, KloudMate checks the last 3 days and re-exports any hour whose log count has changed since it was exported. Logs that arrive more than 3 days late aren't archived.
+- With backfill on, the archive also covers the logs that were already in the workspace's retention when you connected. With it off, the archive starts from the hour you connected.
+
+## What gets written
+
+Each hour of logs is written to its own folder:
+
+```text
+<prefix>/kloudmate/v1/workspace=<workspace-id>/signal=logs/dt=<YYYY-MM-DD>/hour=<HH>/part-<n>.parquet
+```
+
+- Dates and hours are in UTC. A busy hour is split across several `part-<n>.parquet` files.
+- The `dt=` and `hour=` folders are Hive-style partitions, so Amazon Athena, BigQuery, and other Parquet tools can query the archive and skip the hours they don't need.
+- The layout is stable. You can point external tables and lifecycle rules at it. New columns may be added to the files over time, but existing paths don't change.
+- An hour with no logs gets no files.
+
+## Verify or change access
+
+When the bucket shows **Not working**, fix the cause in your cloud account and click **Verify**. Exports resume when it passes.
+
+If the bucket needs a different role or app, click **Change role** on AWS or **Change app** on Azure instead. On Google Cloud there's nothing to change in KloudMate: grant the role again, then click **Verify**.
+
+## Replace the bucket
+
+Open the bucket's **More options** menu and click **Replace…** to connect a different bucket or prefix. It's available while exports are enabled. The new bucket can be in another cloud, so you can move an archive from S3 to Google Cloud Storage, for example. You go through the same steps as a new connection. New hours are exported to the new bucket, and the old one moves to **Previous buckets**.
+
+You can still rehydrate logs from a previous bucket as long as KloudMate can read it, so keep its access in place:
+
+- **AWS**: leave the old CloudFormation stack as it is. If the new stack goes in the same region, give it a new name, as described in [If a kloudmate-archive stack already exists](../archive-logs-to-s3/#if-a-kloudmate-archive-stack-already-exists).
+- **Google Cloud**: keep the service account's role on the old bucket.
+- **Azure**: keep the app and its roles on the old container. A new container in the same tenant uses the same app, so the script prints the same IDs.
+
+## Disable or enable exports
+
+In the **More options** menu, click **Disable** to stop exports. When you click **Enable** again, KloudMate exports the hours it missed, as long as they're still within the workspace's retention. You can still rehydrate the logs already archived while exports are disabled.
+
+## Delete the archive
+
+In the **More options** menu, click **Delete** to stop archiving the workspace and remove the bucket connection. KloudMate also deletes its record of every hour it exported, to this bucket and to any previous ones, and without that record those logs can't be rehydrated. Rehydrations that are still loading are cancelled. Ready ones stay searchable until they expire.
+
+KloudMate doesn't delete the files in your bucket, and you can still query them with your own tools. To remove KloudMate's access too:
+
+- **AWS**: delete the CloudFormation stack.
+- **Google Cloud**: remove the service account's role from the bucket.
+- **Azure**: delete the `KloudMate-archive-<workspace-id>` app in Microsoft Entra ID.
