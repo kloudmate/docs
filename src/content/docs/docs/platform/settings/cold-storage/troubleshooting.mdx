@@ -86,6 +86,10 @@ The tenant ID or app ID is wrong, or the setup script didn't finish. Run the scr
 - the app is still enabled in Microsoft Entra ID
 - no Conditional Access policy in your tenant blocks it
 
+### The storage account is in a different Microsoft Entra tenant
+
+The tenant ID and app ID belong to one tenant, and the storage account belongs to another. In the Azure portal, switch to the storage account's directory and open Cloud Shell there. Run the setup script again and paste the IDs it prints.
+
 ### No storage account has that name
 
 The storage account was deleted, or its name has a typo. The name can't be changed on an existing connection, so click **Replace…** to connect the right one.
