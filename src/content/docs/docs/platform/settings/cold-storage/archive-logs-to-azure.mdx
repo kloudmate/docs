@@ -8,17 +8,18 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-Connect an Azure Blob Storage container, and KloudMate exports the workspace's logs to it every hour as Parquet files. You can then [rehydrate](../rehydrate-logs/) any archived range to search it in KloudMate, or query the files directly with your own tools. You need the **Admin** role in the workspace to set this up.
+Connect an Azure Blob Storage container to export a workspace's logs to it every hour as Parquet files. You can then [rehydrate](../rehydrate-logs/) any archived range to search it in KloudMate, or query the files directly with your own tools.
 
 Archiving is set up per workspace, so connect a container for each workspace you want to archive.
 
 ## Before you start
 
-- **An existing storage account and container.** KloudMate doesn't create them.
-- **A storage account that allows access from all networks.** If its firewall is on, KloudMate can't reach it.
-- **No retention policy on the container.** KloudMate replaces an hour's files when logs arrive late, and an immutability policy blocks that.
-- **Permission to register apps in the Microsoft Entra tenant and to assign roles on the storage account.** The person who runs the setup script needs both.
-- **A log retention of at least 7 days.** KloudMate doesn't export anything for an organization whose log retention is shorter.
+- **The Admin role in the workspace.**
+- **An existing storage account and container.** Create both in Azure first.
+- **A storage account that allows access from all networks.** KloudMate can't reach a storage account that has its firewall turned on.
+- **No retention policy on the container.** When logs arrive late, the hour is exported again and its files are replaced. An immutability policy blocks that.
+- **Permission to register apps in the Microsoft Entra tenant and to assign roles on the storage account.** The person who runs the setup script needs both permissions.
+- **A log retention of at least 7 days.** Logs aren't exported for an organization with a shorter log retention.
 
 Azure Government and Azure operated by 21Vianet (China) aren't supported.
 
@@ -35,21 +36,21 @@ The storage account, container, and prefix can't be changed after you connect. T
     - **Storage account name**: for example `mylogarchive`. Leave out `.blob.core.windows.net`.
     - **Container name**: the existing container, for example `my-log-archive`.
     - **Prefix (optional)**: a folder inside the container, without leading or trailing slashes, for example `observability/logs`. KloudMate writes under `<prefix>/kloudmate/`, or under `kloudmate/` at the container root if you leave it empty.
-    - **Backfill logs already stored**: on by default. It also exports the logs already in the workspace's retention, not only new ones. Turn it off to start the archive from now.
+    - **Backfill logs already stored**: also exports the logs that are already in the workspace's retention. It's on by default. If you turn it off, the archive starts from now.
 
 3. Copy the script and run it in [Azure Cloud Shell](https://shell.azure.com/bash), using Bash. It creates the app KloudMate signs in as and prints a **Tenant ID** and an **App ID**.
 
-    If the script can't find the storage account, select the right subscription with `az account set --subscription YOUR_SUBSCRIPTION` and run it again. Running it more than once is safe: it reuses what it already created.
+    If the script can't find the storage account, check that Cloud Shell is open in the storage account's directory. Then select the right subscription with `az account set --subscription YOUR_SUBSCRIPTION` and run the script again. You can run the script more than once. It reuses the app and roles it already created.
 
 4. Click **Continue**, paste the **Tenant ID** and **App ID**, and click **Verify**. New roles can take a few minutes to work, so if access is refused, wait and try again.
 
-    Verify writes a small test file to the workspace's folder, replaces it, reads it back, and lists the folder. If it fails, the message tells you what to fix. See [Troubleshoot Cold Storage](../troubleshooting/#azure-blob-storage).
+    Verification writes a small test file to the workspace's folder, replaces it, reads it back, and lists the folder. If verification fails, see [Troubleshoot Cold Storage](../troubleshooting/#azure-blob-storage).
 
 5. When verification passes, click **Done**.
 
 </Steps>
 
-The first hour is exported about 2 hours after it ends. With backfill on, the older hours are exported after that, which can take a while for a workspace that stores a lot of logs. The [**Coverage**](../manage-the-archive/#coverage) table shows how far it has got.
+The first hour is exported about 2 hours after it ends. With backfill on, the older hours follow, which can take a while for a workspace with a high log volume. To follow the progress, check the [**Coverage**](../manage-the-archive/#coverage) table.
 
 ## What the script creates
 
@@ -60,19 +61,19 @@ The script registers one app in your tenant, `KloudMate-archive-<workspace-id>`,
 | **Storage Blob Data Contributor** | The container | Read, write, and list the archive files |
 | **Storage Blob Delegator** | The storage account | Create the one-hour tokens KloudMate works with |
 
-The app has no client secret, so there's nothing to store or renew. It trusts KloudMate's service account through a federated credential, and only for this workspace.
+The app has no client secret, so you don't have to store or renew anything. It trusts KloudMate's service account through a federated credential that works only for this workspace.
 
-The tokens KloudMate creates reach this container only and don't include delete permission, so KloudMate can't remove anything from it. Archived files are removed only by you or by a lifecycle rule.
+The tokens can access only this container and don't include delete permission, so KloudMate can't remove anything from it. To remove archived files, delete them yourself or add a lifecycle rule.
 
-To cut off KloudMate's access, delete the app in Microsoft Entra ID. Rehydrating from the container stops working too.
+To revoke KloudMate's access, delete the app in Microsoft Entra ID. You can't rehydrate logs from the container after that.
 
-## If you use lifecycle rules
+## Set up lifecycle rules
 
-A lifecycle rule that moves files to the **Archive** access tier has to wait at least 4 days. KloudMate can re-export an hour for up to 3 days, and it can't replace a file that's already in the Archive tier.
+If a lifecycle rule moves files to the **Archive** access tier, set it to wait at least 4 days. An hour can be exported again for up to 3 days, and files in the Archive tier can't be replaced.
 
-KloudMate can't rehydrate files in the Archive tier either. If you might want these logs back, use the Cool or Cold tier, which load directly. See [Logs in archive storage classes](../rehydrate-logs/#logs-in-archive-storage-classes).
+Files in the Archive tier can't be rehydrated either. If you might need to search these logs again, use the Cool or Cold tier, which can be loaded directly. See [Logs in archive storage classes](../rehydrate-logs/#logs-in-archive-storage-classes).
 
 ## Next steps
 
-- [Manage the archive](../manage-the-archive/): check export status, see the file layout, and replace or disable the bucket.
+- [Manage the archive](../manage-the-archive/): check export status, see how the files are organized, and replace or disable the bucket.
 - [Rehydrate archived logs](../rehydrate-logs/): load a time range back and search it.

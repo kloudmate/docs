@@ -8,17 +8,18 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-Connect an S3 bucket in your AWS account, and KloudMate exports the workspace's logs to it every hour as Parquet files. You can then [rehydrate](../rehydrate-logs/) any archived range to search it in KloudMate, or query the files directly with your own tools. You need the **Admin** role in the workspace to set this up.
+Connect an S3 bucket in your AWS account to export a workspace's logs to it every hour as Parquet files. You can then [rehydrate](../rehydrate-logs/) any archived range to search it in KloudMate, or query the files directly with your own tools.
 
 Archiving is set up per workspace, so connect a bucket for each workspace you want to archive.
 
 ## Before you start
 
-- **An existing S3 bucket.** KloudMate doesn't create the bucket. If you don't have one yet, create it in S3 first, and note its region: you'll need to select that exact region in KloudMate.
-- **No Object Lock on the KloudMate folder.** KloudMate writes under `<prefix>/kloudmate/` and rewrites an hour's files when it re-exports that hour, so Object Lock must not apply to that folder.
-- **The KMS key ARN, if the bucket uses SSE-KMS.** KloudMate writes with the bucket's default encryption. If that's SSE-KMS, have the key's ARN ready. It must be a key ARN (`arn:aws:kms:<region>:<account>:key/<key-id>`), not an alias.
+- **The Admin role in the workspace.**
+- **An existing S3 bucket.** Create the bucket in S3 first, and note its region. You'll select the same region in KloudMate.
+- **No Object Lock on the KloudMate folder.** When logs arrive late, the hour is exported again and its files under `<prefix>/kloudmate/` are replaced, so Object Lock must not apply to that folder.
+- **The KMS key ARN, if the bucket uses SSE-KMS.** Exported files use the bucket's default encryption. If that's an AWS Key Management Service (KMS) key, have the key's ARN ready, in the form `arn:aws:kms:<region>:<account>:key/<key-id>`. A key alias won't work.
 - **Permission to create a CloudFormation stack that creates an IAM role.** The stack needs the `CAPABILITY_IAM` acknowledgment.
-- **A log retention of at least 7 days.** KloudMate doesn't export anything for an organization whose log retention is shorter.
+- **A log retention of at least 7 days.** Logs aren't exported for an organization with a shorter log retention.
 
 The bucket, region, and prefix can't be changed after you connect. To move the archive somewhere else, [replace the bucket](../manage-the-archive/#replace-the-bucket).
 
@@ -26,7 +27,7 @@ The bucket, region, and prefix can't be changed after you connect. To move the a
 
 <Steps>
 
-1. Open **Settings → Cold Storage** and, on the **Archive** tab, click **Connect bucket**. If the dialog has a **Storage** list, select **Amazon S3**.
+1. Open **Settings → Cold Storage** and, on the **Archive** tab, click **Connect bucket**. If you see a **Storage** list, select **Amazon S3**.
 
 2. Enter the bucket details, then click **Continue**:
 
@@ -34,11 +35,11 @@ The bucket, region, and prefix can't be changed after you connect. To move the a
     - **Bucket region**: the bucket's own region.
     - **Prefix (optional)**: a folder inside the bucket, without leading or trailing slashes, for example `observability/logs`. KloudMate writes under `<prefix>/kloudmate/`, or under `kloudmate/` at the bucket root if you leave it empty.
     - **KMS key ARN (optional)**: only if the bucket encrypts with SSE-KMS.
-    - **Backfill logs already stored**: on by default. It also exports the logs already in the workspace's retention, not only new ones. Turn it off to start the archive from now.
+    - **Backfill logs already stored**: also exports the logs that are already in the workspace's retention. It's on by default. If you turn it off, the archive starts from now.
 
     ![The connect dialog on the Bucket step, with Bucket name, Bucket region, Prefix, KMS key ARN, and Backfill logs already stored](./images/connect-bucket.png)
 
-3. Click **Open AWS Console**. The CloudFormation quick-create page opens in the bucket's region, with the template, bucket, prefix, KMS key, and external ID filled in. Leave **ExternalId** as it is.
+3. Click **Open AWS Console**. A CloudFormation page opens with the stack's values filled in. Leave **ExternalId** as it is.
 
     If a `kloudmate-archive` stack already exists in that region, see [If a kloudmate-archive stack already exists](#if-a-kloudmate-archive-stack-already-exists) instead.
 
@@ -46,17 +47,17 @@ The bucket, region, and prefix can't be changed after you connect. To move the a
 
 5. Paste the ARN into **Role ARN** and click **Verify**.
 
-    Verify does what the export will do: it assumes the role, writes a small test file to `<prefix>/kloudmate/_verify/check.txt`, reads it back, and lists the folder. If it fails, the message tells you what to fix. See [Troubleshoot Cold Storage](../troubleshooting/).
+    Verification assumes the role, writes a small test file to `<prefix>/kloudmate/_verify/check.txt`, reads it back, and lists the folder. If verification fails, see [Troubleshoot Cold Storage](../troubleshooting/#amazon-s3).
 
 6. When verification passes, click **Done**.
 
 </Steps>
 
-The first hour is exported about 2 hours after it ends. With backfill on, the older hours are exported after that, which can take a while for a workspace that stores a lot of logs. The [**Coverage**](../manage-the-archive/#coverage) table shows how far it has got.
+The first hour is exported about 2 hours after it ends. With backfill on, the older hours follow, which can take a while for a workspace with a high log volume. To follow the progress, check the [**Coverage**](../manage-the-archive/#coverage) table.
 
 ## What the role can do
 
-The stack creates one IAM role and nothing else. The role trusts KloudMate's AWS account, and only when the request carries your workspace ID as the external ID. Its permissions cover only `<prefix>/kloudmate/` in your bucket:
+The stack creates a single IAM role. KloudMate's AWS account can assume the role only when the request carries your workspace ID as the external ID. The permissions cover only `<prefix>/kloudmate/` in your bucket:
 
 | Permission | Used to |
 | --- | --- |
@@ -67,18 +68,18 @@ The stack creates one IAM role and nothing else. The role trusts KloudMate's AWS
 | `s3:RestoreObject` | Restore objects from Glacier storage classes. Rehydration doesn't use it yet. |
 | `kms:GenerateDataKey`, `kms:Decrypt` | Encrypt and decrypt with your KMS key. Added only if you entered a KMS key ARN. |
 
-The role has no delete permission, so KloudMate can't remove anything from your bucket, including files it wrote. Archived files are removed only by you or by the bucket's lifecycle rules.
+The role has no delete permission, so KloudMate can't remove anything from your bucket. To remove archived files, delete them yourself or add a lifecycle rule to the bucket.
 
 ## If a kloudmate-archive stack already exists
 
-A stack name can be used only once per region, so the quick-create link fails if an earlier attempt left a `kloudmate-archive` stack there. What to do depends on whether that stack's bucket holds archived logs you still want to rehydrate:
+A stack name can be used only once per region, so **Create stack** fails if an earlier attempt left a `kloudmate-archive` stack there. Check whether that stack's bucket holds archived logs you still want to rehydrate.
 
-- **It doesn't**, for example an attempt that never verified. Update the existing stack instead of creating a new one. In CloudFormation, select **kloudmate-archive**, click **Update**, choose **Use current template**, set **BucketName**, **Prefix**, and, if you use one, **KmsKeyArn** to the new bucket's values, and finish the update. The role ARN stays the same, so paste it into KloudMate and verify.
-- **It does.** Keep that stack, since rehydrating from the old bucket still uses its role. On the quick-create page, change **Stack name** to something new, such as `kloudmate-archive-2`, and create the stack.
+- **If you don't need logs from the old bucket**, for example because the earlier attempt was never verified, update the existing stack. In CloudFormation, select **kloudmate-archive**, click **Update**, and choose **Use current template**. Set **BucketName** and **Prefix** to the new bucket's values, along with **KmsKeyArn** if the bucket uses SSE-KMS, and finish the update. Then paste the stack's **RoleArn** into KloudMate and click **Verify**.
+- **If you still need logs from the old bucket**, keep the existing stack, because rehydrating from that bucket uses its role. On the CloudFormation page, change **Stack name** to a new name, such as `kloudmate-archive-2`, and create the stack.
 
     ![The Replace bucket dialog on the Create the role step, with the Open AWS Console button](./images/create-role-step.png)
 
 ## Next steps
 
-- [Manage the archive](../manage-the-archive/): check export status, see the file layout, and replace or disable the bucket.
+- [Manage the archive](../manage-the-archive/): check export status, see how the files are organized, and replace or disable the bucket.
 - [Rehydrate archived logs](../rehydrate-logs/): load a time range back and search it.

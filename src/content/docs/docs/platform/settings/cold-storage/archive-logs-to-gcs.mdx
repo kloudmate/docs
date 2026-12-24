@@ -8,16 +8,17 @@ sidebar:
 
 import { Steps } from '@astrojs/starlight/components';
 
-Connect a Google Cloud Storage (GCS) bucket, and KloudMate exports the workspace's logs to it every hour as Parquet files. You can then [rehydrate](../rehydrate-logs/) any archived range to search it in KloudMate, or query the files directly with your own tools. You need the **Admin** role in the workspace to set this up.
+Connect a Google Cloud Storage bucket to export a workspace's logs to it every hour as Parquet files. You can then [rehydrate](../rehydrate-logs/) any archived range to search it in KloudMate, or query the files directly with your own tools.
 
-Archiving is set up per workspace. Workspaces in the same organization can share a bucket, because each one writes to its own folder.
+Archiving is set up per workspace. Workspaces in the same organization can share a bucket. Each workspace's logs go to a separate folder.
 
 ## Before you start
 
-- **An existing bucket used only for this archive.** KloudMate doesn't create the bucket. The role it needs can also delete files, so don't use a bucket that holds other data.
-- **No retention policy or object holds on the bucket.** KloudMate replaces an hour's files when logs arrive late, and either setting blocks that.
-- **Permission to change the bucket's IAM policy,** for example the **Storage Admin** role on the bucket.
-- **A log retention of at least 7 days.** KloudMate doesn't export anything for an organization whose log retention is shorter.
+- **The Admin role in the workspace.**
+- **An existing bucket used only for this archive.** Create the bucket in Google Cloud Storage first. The role you'll grant can also delete files, so don't use a bucket that holds other data.
+- **No retention policy or object holds on the bucket.** When logs arrive late, the hour is exported again and its files are replaced. Retention policies and object holds block that.
+- **Permission to change who can access the bucket.** The **Storage Admin** role on the bucket includes it.
+- **A log retention of at least 7 days.** Logs aren't exported for an organization with a shorter log retention.
 
 The bucket and prefix can't be changed after you connect. To move the archive somewhere else, [replace the bucket](../manage-the-archive/#replace-the-bucket).
 
@@ -31,7 +32,7 @@ The bucket and prefix can't be changed after you connect. To move the archive so
 
     - **Bucket name**: the existing bucket, for example `my-log-archive`. Leave out `gs://`.
     - **Prefix (optional)**: a folder inside the bucket, without leading or trailing slashes, for example `observability/logs`. KloudMate writes under `<prefix>/kloudmate/`, or under `kloudmate/` at the bucket root if you leave it empty.
-    - **Backfill logs already stored**: on by default. It also exports the logs already in the workspace's retention, not only new ones. Turn it off to start the archive from now.
+    - **Backfill logs already stored**: also exports the logs that are already in the workspace's retention. It's on by default. If you turn it off, the archive starts from now.
 
 3. Copy the command and run it in [Google Cloud Shell](https://shell.cloud.google.com/). It grants KloudMate's service account the **Storage Object User** role on this bucket:
 
@@ -41,31 +42,29 @@ The bucket and prefix can't be changed after you connect. To move the archive so
 
     You can also grant the role in the Google Cloud console. Use the **Service account** address shown under the command as the principal.
 
+    If your Google organization allows sharing only with its own domains, the grant is refused. Ask an organization policy admin to allow KloudMate's service account, then run the command again.
+
 4. Click **Verify**. A new grant can take a few minutes to work, so if access is refused, wait and try again.
 
-    Verify writes a small test file to the workspace's folder, replaces it, reads it back, and lists the folder. If it fails, the message tells you what to fix. See [Troubleshoot Cold Storage](../troubleshooting/#google-cloud-storage).
+    Verification writes a small test file to the workspace's folder, replaces it, reads it back, and lists the folder. If verification fails, see [Troubleshoot Cold Storage](../troubleshooting/#google-cloud-storage).
 
 5. When verification passes, click **Done**.
 
 </Steps>
 
-The first hour is exported about 2 hours after it ends. With backfill on, the older hours are exported after that, which can take a while for a workspace that stores a lot of logs. The [**Coverage**](../manage-the-archive/#coverage) table shows how far it has got.
-
-:::note
-If your Google organization only allows sharing with its own domains, the grant is refused. An organization policy admin has to allow KloudMate's service account first.
-:::
+The first hour is exported about 2 hours after it ends. With backfill on, the older hours follow, which can take a while for a workspace with a high log volume. To follow the progress, check the [**Coverage**](../manage-the-archive/#coverage) table.
 
 ## What KloudMate can do in your bucket
 
-You don't give KloudMate a key. It signs in with its own Google service account, and your grant lets that account into the bucket.
+KloudMate signs in with its own Google service account, so you don't have to create or share a key. The role you grant gives that account access to the bucket.
 
-**Storage Object User** can read, write, list, and delete objects. GCS requires the delete permission to replace a file, which KloudMate does when it re-exports an hour. KloudMate doesn't delete archived files. For each hour of logs, it uses a one-hour token that reaches only this workspace's folder in the bucket.
+The **Storage Object User** role can read, write, list, and delete objects. Google Cloud Storage requires the delete permission to replace a file, which happens when an hour is exported again. KloudMate doesn't delete archived files. Each hour of logs is read or written with a one-hour token that can access only this workspace's folder in the bucket.
 
-A bucket belongs to one KloudMate organization. After one of your workspaces verifies it, no other organization can connect it.
+After one of your workspaces verifies a bucket, no other KloudMate organization can connect that bucket.
 
-To cut off KloudMate's access, remove the service account's role from the bucket. Rehydrating from the bucket stops working too.
+To revoke KloudMate's access, remove the service account's role from the bucket. You can't rehydrate logs from the bucket after that.
 
 ## Next steps
 
-- [Manage the archive](../manage-the-archive/): check export status, see the file layout, and replace or disable the bucket.
+- [Manage the archive](../manage-the-archive/): check export status, see how the files are organized, and replace or disable the bucket.
 - [Rehydrate archived logs](../rehydrate-logs/): load a time range back and search it.
