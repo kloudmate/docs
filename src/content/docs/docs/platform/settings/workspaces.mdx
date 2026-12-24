@@ -23,7 +23,7 @@ From this page, you can:
 
 An Owner or an organization Admin can add, tag, rename, or delete a workspace, and manage access to it.
 
-![Workspaces settings page, showing the organization's workspace list, usage against the plan limit, and the Add Workspace button](./images/workspaces-list.png)
+![Workspaces settings page, showing the organization's workspaces with their tags, usage against the plan limit, and the Add Workspace button](./images/workspaces-list.png)
 
 ## Create a Workspace
 
@@ -33,7 +33,7 @@ You get the Admin role in the workspace you create. Owners already have it in ev
 
 1. **Workspace.** Name the new workspace. The stack details from your organization's setup carry over. To copy who has access from an existing workspace, pick it under **Copy access from**. See [Copy access from another workspace](#copy-access-from-another-workspace).
 
-   ![Add a workspace wizard, step 1: naming the new workspace](./images/workspaces-create-step1.png)
+   ![Add a workspace wizard, step 1: naming the new workspace and copying access from Production](./images/workspaces-create-step1.png)
 
 2. **Send data to KloudMate.** Choose how to send data to the new workspace, either the KloudMate OpenTelemetry Agent or AWS Integration. Each workspace gets its own ingest API key.
 
@@ -63,7 +63,7 @@ Tag workspaces to give a [team](../teams/) access to all of them at once. For ex
 
 Add or remove tags in the **Tags** column on **Settings → Workspaces**. A workspace can carry up to 20 tags. Each tag can be up to 40 characters and can't contain a comma. KloudMate saves tags in lowercase, so `Prod` and `prod` are the same tag.
 
-When you add a tag to a workspace, every team with access on that tag gets the workspace. The teams lose it again when you remove the tag. Direct roles don't change.
+When you add a tag to a workspace, every team with access on that tag gets the workspace. The teams lose it again when you remove the tag. If a team gets access through the tag, KloudMate asks you to confirm before removing it. Direct roles don't change.
 
 ## Manage Access to a Workspace
 
@@ -74,6 +74,8 @@ When you add a tag to a workspace, every team with access on that tag gets the w
 3. Pick a role for each member, or **No access**.
 4. Click **Save**.
 
+![The Manage access panel for the Production workspace, listing each member's direct role and team role](./images/workspaces-manage-access.png)
+
 **No access** removes a member's direct role in this workspace, and their team roles stay. A team role shows under the member's name. Change it on the [team](../teams/#edit-or-delete-a-team).
 
 The rules in [Who can do what](../users-permissions/#who-can-do-what) apply here too. For example, if you're an organization Admin with no role in this workspace, **Manage access** is read-only for you.
@@ -82,7 +84,7 @@ The rules in [Who can do what](../users-permissions/#who-can-do-what) apply here
 
 Open the **⋯** menu on a workspace's row and choose **Rename** or **Delete**. Deleting a workspace is permanent.
 
-![Workspace row menu with Rename and Delete actions](./images/workspaces-rename-delete.png)
+![Workspace row menu with Manage access, Rename, and Delete actions](./images/workspaces-rename-delete.png)
 
 ## Switch Between Workspaces
 
@@ -90,7 +92,7 @@ To switch workspaces, click the workspace selector in the top-left corner. If yo
 
 To find a workspace, type part of its name or its organization's name. Move to it with the arrow keys, then press Enter. If you can open eight or more workspaces, a **Recent** list at the top shows the workspaces you used last.
 
-![Workspace switcher, grouping workspaces by organization](./images/workspaces-switcher.png)
+![Workspace switcher with a search field, a Recent list, and workspaces grouped by organization](./images/workspaces-switcher.png)
 
 ## Related
 
