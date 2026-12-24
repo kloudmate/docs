@@ -21,7 +21,7 @@ A member gets a workspace role directly or from a team:
 
 Owners have every workspace and need neither. If a member has more than one role in the same workspace, the direct role always wins. Between team roles, the role with the most permissions applies. For the full rule, see [How roles combine](../teams/#how-roles-combine).
 
-![The Users list, showing each member's email, organization role, and workspace roles](./images/users-list.png)
+![The Users list, showing each member's organization role, workspace roles, teams, and MFA status](./images/users-list.png)
 
 ## Invite users
 
@@ -44,7 +44,7 @@ Owners have every workspace and need neither. If a member has more than one role
 
 </Steps>
 
-![The Invite Users dialog with three email addresses, User selected, Developer picked in Production and Viewer in Staging](./images/users-invite.png)
+![The Invite Users dialog with three email addresses, User selected, the On-call team picked, Developer in Staging, and Viewer in QA](./images/users-invite.png)
 
 Each person gets an invitation by email. After they sign in, they can also accept it from **Settings → Pending Invitations**. If your plan doesn't include custom roles, you can't pick one.
 
@@ -77,6 +77,8 @@ Only an Owner can resend an invitation for an Owner or a Billing admin. You can 
 
 Each workspace shows the member's direct role. A team role shows under the workspace as, for example, **Developer via Platform**. Change a team role on the [team](../teams/#edit-or-delete-a-team). A direct role overrides any team role in that workspace. **No access** removes only the direct role, so the member keeps any team role there.
 
+![The Edit user panel for Emily Johnson, with a direct Viewer role in Staging and team roles shown as Developer via Platform and Admin via Platform](./images/users-edit.png)
+
 If you make a member an Owner, their direct roles stay saved. They apply again when you change the member back to **User**.
 
 ### Set one role in many workspaces
@@ -91,6 +93,8 @@ Select members with the checkboxes in the Users list. Then pick an action:
 
 - **Add workspace access** gives the selected members a role in the workspaces you choose. The new role replaces each member's direct role in that workspace. Their roles in other workspaces don't change. If a member's team role already gives as much access in that workspace, the member keeps the team role.
 - **Add to team** adds the selected members to a [team](../teams/).
+
+![The Add workspace access panel for three selected members, with Developer picked in Staging and Viewer in QA](./images/users-add-workspace-access.png)
 
 Both actions skip Owners and your own account. If you aren't an Owner, they also skip Billing admins.
 

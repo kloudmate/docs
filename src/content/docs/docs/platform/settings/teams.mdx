@@ -10,6 +10,8 @@ import { Steps } from '@astrojs/starlight/components';
 
 A team gives everyone in it the same workspace roles. Instead of setting a role for each member in each workspace, you add people to a team and give the team access once. For example, a `Platform` team can be **Developer** in every workspace and **Admin** in every workspace tagged `prod`.
 
+![The Teams tab, listing each team with its number of members and its access](./images/teams-list.png)
+
 Teams are available on every plan. A team can have up to 1,000 members and 100 entries under **Access**.
 
 ## Create a team
@@ -24,11 +26,13 @@ Teams are available on every plan. A team can have up to 1,000 members and 100 e
 
 4. Under **Members**, add the people who need the team roles. Owners aren't listed. They already have every workspace.
 
-5. Under **Access**, pick a role on each row the team needs: **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../roles/custom-roles/). Leave the other rows empty.
+5. Under **Access**, pick a role on each row the team needs: **Admin**, **Developer**, **Viewer**, or one of your [custom roles](../roles/custom-roles/). Leave **No access** on the other rows.
 
 6. Click **Create team**.
 
 </Steps>
+
+![The New team panel for a Platform team with two members, Developer in all workspaces, and Admin on the prod tag](./images/teams-create.png)
 
 You can also add several members at once from the Users list with [**Add to team**](../users-permissions/#change-access-for-several-users-at-once).
 
