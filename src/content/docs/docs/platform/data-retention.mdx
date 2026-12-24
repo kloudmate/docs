@@ -47,4 +47,4 @@ Raw RUM data follows your plan retention. That covers sessions, session replay r
 
 ## Keeping logs longer
 
-To keep logs beyond your plan retention, archive them to your own S3 bucket with [Cold Storage](../settings/cold-storage/). The archive lives in your AWS account at S3 storage prices, and you rehydrate a time range into the Log Explorer when you need to search it. Cold Storage archives logs only. Traces, metrics, and RUM aren't archived.
+To keep logs beyond your plan retention, archive them to your own S3, Google Cloud Storage, or Azure storage with [Cold Storage](../settings/cold-storage/). The files stay in your cloud account at your provider's storage prices, and you can rehydrate a time range into the Log Explorer when you need to search it. Cold Storage archives logs only. Traces, metrics, and RUM aren't archived.

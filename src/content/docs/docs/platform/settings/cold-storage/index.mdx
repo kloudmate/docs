@@ -1,37 +1,37 @@
 ---
 title: "Cold Storage"
-description: "Archive a workspace's logs to your own S3 bucket, and load them back into KloudMate when you need to search them."
+description: "Archive a workspace's logs to your own S3, Google Cloud Storage, or Azure storage, and load them back into KloudMate when you need to search them."
 sidebar:
   label: "Overview"
   order: 1
 ---
 
-Cold Storage keeps a copy of your logs in an S3 bucket in your own AWS account, long after they've left KloudMate's log retention. When you need older logs again, you rehydrate a time range: KloudMate loads it back so you can search it in the Log Explorer for 7 or 14 days.
+With Cold Storage, you can archive a workspace's logs to a bucket in your own cloud account and keep them for longer than your plan's log retention. The bucket can be in Amazon S3, Google Cloud Storage, or Azure Blob Storage. To search older logs, rehydrate a time range. Rehydrating loads the archived logs back into KloudMate, where you can search them in the Log Explorer for 7 or 14 days.
 
-Use it when you need logs older than your plan's retention, for example to:
+Use Cold Storage to:
 
-- keep a year or more of logs at S3 storage prices
+- keep a year or more of logs at your cloud provider's storage prices
 - answer an audit or compliance request
 - investigate an incident or security event that started before your retention window
 
-Cold Storage archives logs only. Traces and metrics aren't archived. It's available on paid plans.
+Cold Storage is available on paid plans. It archives logs only, so traces and metrics aren't included.
 
-## How it works
+## How archiving and rehydration work
 
-1. **Archive.** An Admin connects an S3 bucket for the workspace. Every hour, KloudMate exports that hour's logs to the bucket as Parquet files. The files belong to you: they stay in your bucket, and you can query them with your own tools, such as Amazon Athena.
-2. **Rehydrate.** When you need logs from the archive, pick a time range and, optionally, the services you're interested in. You see an estimate of the size, load time, and charge before anything starts.
-3. **Search.** In the Log Explorer, switch the source from **Live logs** to the rehydration and search it like any other logs. When it expires, KloudMate removes the rehydrated logs. The files in your bucket aren't affected.
+1. **Archive.** After an Admin connects a bucket for the workspace, each hour of logs is exported to it as Parquet files. The files stay in your bucket, and you can query them with your own tools, such as Amazon Athena or BigQuery.
+2. **Rehydrate.** Select a time range and, optionally, the services you need. You'll see an estimate of the size, load time, and charge before anything starts.
+3. **Search.** In the Log Explorer, switch the source from **Live logs** to the rehydration and search it like any other logs. When the rehydration expires, its logs are removed from KloudMate. The files in your bucket aren't affected.
 
-## Where to find it
+## Open Cold Storage
 
-Open **Settings → Cold Storage**.
+Go to **Settings → Cold Storage**.
 
-- **Archive**: connect the bucket, check that exports are working, and see which days are in the archive. Developers and Admins can see this tab, and only an Admin can change it.
-- **Rehydrations**: start a rehydration, follow its progress, and see when each one expires.
+- **Archive**: connect the bucket, check that exports are working, and see which days are in the archive.
+- **Rehydrations**: start a rehydration, follow its progress, and see when it expires.
 
 In the Log Explorer, the **Live logs** button switches between live logs and the rehydrations you can search. See [Search a rehydration](./rehydrate-logs/#search-a-rehydration-in-the-log-explorer).
 
-## Who can do what
+## Roles that can use Cold Storage
 
 | Action | Admin | Developer | Viewer |
 | --- | --- | --- | --- |
@@ -44,12 +44,16 @@ An organization Owner is an Admin in every workspace. A [custom role](../roles/c
 
 ## Pricing
 
-- **Archiving** has no KloudMate charge. AWS bills your account for storing the files in S3.
+- **Archiving** has no KloudMate charge. Your cloud provider bills your account for storing the files.
 - **Rehydration** is charged per GB, measured on the volume the workspace originally ingested for the hours you load, not on the compressed Parquet size. The rate is on [kloudmate.com/pricing](https://www.kloudmate.com/pricing). The charge appears on your KloudMate bill as **Log Rehydration**.
-- **Reading files out of S3** during a rehydration is billed by AWS as data transfer. The estimate shows the size that will be read from S3, but its charge covers only KloudMate's part, not AWS's.
+- **Reading files out of your bucket** during a rehydration is billed by your cloud provider, as data transfer and, for colder storage classes, retrieval. The estimate shows the size that will be read, but its cost covers only the KloudMate charge.
 
 ## Next steps
 
-- [Archive logs to S3](./archive-logs-to-s3/): connect a bucket and start exporting.
+- Connect a bucket and start exporting:
+  - [Archive logs to S3](./archive-logs-to-s3/)
+  - [Archive logs to Google Cloud Storage](./archive-logs-to-gcs/)
+  - [Archive logs to Azure Blob Storage](./archive-logs-to-azure/)
+- [Manage the archive](./manage-the-archive/): check export status, and replace or disable the bucket.
 - [Rehydrate archived logs](./rehydrate-logs/): load a time range back and search it.
 - [Troubleshoot Cold Storage](./troubleshooting/): fix a bucket that stopped working or a rehydration that failed.

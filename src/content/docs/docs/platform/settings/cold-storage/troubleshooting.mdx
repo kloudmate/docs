@@ -1,20 +1,26 @@
 ---
 title: "Troubleshoot Cold Storage"
-description: "Fix an S3 archive bucket that fails verification or stops working, and find out why a rehydration hour didn't load."
+description: "Fix an archive bucket that fails verification or stops working, and find out why a rehydration hour didn't load."
 sidebar:
   label: "Troubleshooting"
-  order: 4
+  order: 7
 ---
 
-When KloudMate can't write to your bucket, the **Archive** tab marks it **Not working** and shows the reason, including what to change. Verify shows the same reasons during setup.
+Find the message you see on the **Archive** or **Rehydrations** tab in **Settings → Cold Storage**, and follow the steps to fix it. On Azure, "bucket" means your container.
 
 ## Verification and export errors
 
-After you fix the cause in AWS, click **Verify** on the **Archive** tab. Exports resume when verification passes.
+After you fix the cause in your cloud account, click **Verify** on the **Archive** tab. Exports resume when verification passes.
+
+### Could not check the bucket
+
+Verification failed for a reason that isn't related to your settings, such as a temporary error at your cloud provider. Wait a few minutes and click **Verify** again.
+
+## Amazon S3
 
 ### The bucket does not exist
 
-KloudMate couldn't find a bucket with that name. KloudMate doesn't create the bucket, so create it in S3 in the region you selected, then verify again. Also check the bucket name for typos.
+Check the bucket name for typos. If the bucket hasn't been created yet, create it in S3 in the region you selected, then verify again.
 
 ### The bucket is not in the selected region
 
@@ -22,7 +28,7 @@ The bucket exists, but in a different region from the one you selected. The regi
 
 ### KloudMate could not assume the role
 
-KloudMate's request to assume the role was refused. Check that:
+AWS refused the request to assume the role. Check that:
 
 - the **Role ARN** you pasted is the **RoleArn** output of the stack
 - the stack finished creating, and the role still exists
@@ -32,13 +38,11 @@ To use a different role, click **Change role** and paste its ARN.
 
 ### The role was assumed, but S3 refused access
 
-The role works, but S3 refused to let it write, read, or list under `<prefix>/kloudmate/`.
-
-The usual cause is a role from an earlier attempt whose stack still names a different bucket or prefix. In CloudFormation, update the `kloudmate-archive` stack with **Use current template**, set **BucketName** and **Prefix** to the bucket and prefix you connected in KloudMate, and verify again. The role ARN stays the same.
+The role can't write, read, or list files under `<prefix>/kloudmate/`. The usual cause is a role from an earlier attempt whose stack still names a different bucket or prefix. In CloudFormation, update the `kloudmate-archive` stack with **Use current template**, set **BucketName** and **Prefix** to the bucket and prefix you connected in KloudMate, and verify again. The role ARN stays the same.
 
 If that stack's old bucket holds archived logs you still want to rehydrate, don't update it. Create a new stack under another name instead, as described in [If a kloudmate-archive stack already exists](../archive-logs-to-s3/#if-a-kloudmate-archive-stack-already-exists).
 
-If the stack's values are already correct, look for something else denying access:
+If the stack's values are already correct, check for:
 
 - a bucket policy with a `Deny` that covers the role or the prefix
 - an AWS Organizations service control policy or a permissions boundary that limits the role
@@ -47,58 +51,119 @@ If the stack's values are already correct, look for something else denying acces
 
 The bucket encrypts with SSE-KMS, and the key didn't let the role encrypt or decrypt. Set the stack's **KmsKeyArn** parameter to the ARN of the bucket's default encryption key, and check that the key policy allows the role to use the key. Then verify again.
 
-### Could not check the bucket
+## Google Cloud Storage
 
-A message that starts with "Could not check the bucket" means verification hit a problem that isn't a setting on your side, such as a temporary AWS error. Wait a few minutes and click **Verify** again.
+### The Google Cloud Storage bucket does not exist
+
+Create the bucket in Google Cloud Storage, or check the name for typos, then verify again.
+
+### Google refused access to the bucket
+
+KloudMate's service account doesn't have the right role on the bucket. Run the command from the [setup steps](../archive-logs-to-gcs/#connect-the-bucket) again, or grant **Storage Object User** to the **Service account** address in the Google Cloud console. **Storage Object Creator** isn't enough. A new grant can take a few minutes to work.
+
+If Google refuses the grant itself, your organization probably allows sharing only with its own domains. Ask an organization policy admin to allow KloudMate's service account.
+
+### The role on the bucket can't replace files
+
+The service account has **Storage Object Creator**, which can add files but not replace them. Grant **Storage Object User** instead, then verify again.
+
+### The bucket has a retention policy or object holds
+
+An hour's files are replaced when logs arrive late, and retention policies and object holds block that. Remove the policy or the holds, or click **Replace…** and connect a different bucket.
+
+### This bucket is already connected to another KloudMate organization
+
+A Google Cloud Storage bucket can be connected to only one KloudMate organization. If the bucket is yours, contact support.
+
+## Azure Blob Storage
+
+### The Azure app does not trust KloudMate
+
+The tenant ID or app ID is wrong, or the setup script didn't finish. Run the script again and paste the IDs it prints. On a bucket that's already set up, click **Change app** to paste them. If the IDs are right, check that:
+
+- the app is still enabled in Microsoft Entra ID
+- no Conditional Access policy in your tenant blocks it
+
+### The storage account is in a different Microsoft Entra tenant
+
+The tenant ID and app ID you pasted come from a different tenant than the storage account's. In the Azure portal, switch to the storage account's directory and open Cloud Shell there. Run the setup script again, then paste the IDs it prints. On a bucket that's already set up, click **Change app** to paste them.
+
+### No storage account has that name
+
+The storage account was deleted, or its name has a typo. The name can't be changed on an existing connection, so click **Replace…** to connect the right storage account.
+
+### The firewall of the storage account blocks KloudMate
+
+In the Azure portal, open the storage account's **Networking** page and allow public access from all networks. Then verify again.
+
+### Azure refused access to the container
+
+The app is missing **Storage Blob Data Contributor** on the container, or the container name is wrong. Run the setup script again to restore the role. New roles can take a few minutes to work.
+
+### Grant the Azure app Storage Blob Delegator
+
+The app is missing **Storage Blob Delegator** on the storage account. Run the setup script again to restore the role. If you assign it yourself, assign it on the storage account. Assigning it on the container doesn't work.
+
+### The container does not exist
+
+Create the container in the storage account, or check its name for typos, then verify again.
+
+### The container has a retention policy
+
+An hour's files are replaced when logs arrive late, and an immutability policy blocks that. Remove the policy, or click **Replace…** and connect a different container.
 
 ## A bucket that stops working later
 
-KloudMate can lose access after setup, for example when someone deletes the role or the bucket, edits the bucket policy, or changes the KMS key policy. When that happens:
+A bucket can stop working after setup, for example when someone deletes the bucket, removes the role or app KloudMate uses, or turns on a storage firewall. When that happens:
 
 - Exports pause, and the bucket shows **Not working** with the reason.
-- KloudMate emails the Owner who connected the bucket, with a link to **Settings → Cold Storage**.
+- The person who connected the bucket gets an email. If that person has left the workspace, the email goes to its Owners.
 - A rehydration that's loading from that bucket stops. The hours it hadn't loaded yet fail with the same reason, and the hours already loaded stay searchable.
 
-Fix the cause using the sections above, then click **Verify**. Exports resume and catch up on the hours that were missed, as long as they're still within the workspace's log retention. Hours that leave retention before then show as **Expired** in **Coverage** and aren't archived, so fix a broken bucket as soon as you can.
+Fix the cause as soon as you can, then click **Verify**. Exports resume and catch up on the missed hours that are still within the workspace's log retention. Hours that have already left retention show as **Expired** in **Coverage** and can't be archived.
 
 ## Failed or expired days in Coverage
 
-- **Failed**: some hours on that day failed to export. KloudMate retries them once a day while they're within retention. If the bucket shows **Not working**, fix that first.
+- **Failed**: some hours on that day failed to export. They're retried once a day while they're within retention. If the bucket shows **Not working**, fix that first.
 - **Expired**: some hours left the workspace's log retention before they could be exported. They can't be recovered.
 
-## Rehydration problems
+## Rehydration errors
 
-If the estimate refuses a request, it says which limit the request breaks. See [Limits](../rehydrate-logs/#limits).
+If the estimate refuses your request, check the [rehydration limits](../rehydrate-logs/#limits).
 
 To see why individual hours failed, hover over the failed count in the **Progress** column on the **Rehydrations** tab.
 
-To retry hours that failed, start a new rehydration that covers them. A new rehydration can't overlap an active one in the same workspace, so delete the first one or wait for it to expire.
+To retry hours that failed, start a new rehydration that covers them. A new rehydration can't overlap an active one in the same workspace, so delete the first rehydration or wait for it to expire.
 
-### This hour's files are in a Glacier storage class
+### This hour's files are in a Glacier storage class, or in Azure's Archive access tier
 
-A lifecycle rule moved the hour's files to a storage class that KloudMate can't read, such as S3 Glacier Flexible Retrieval or Deep Archive. Restore the files in S3, then retry the hour. See [Logs in Glacier storage classes](../rehydrate-logs/#logs-in-glacier-storage-classes).
+The hour's files are in a storage class that can't be read directly, usually because of a lifecycle rule. In S3, restore them. In Azure, move them to the Hot, Cool, or Cold tier. Then retry the hour. See [Logs in archive storage classes](../rehydrate-logs/#logs-in-archive-storage-classes).
 
 ### This hour's archived files are no longer in the bucket
 
-The hour's files were deleted from the bucket, for example by a lifecycle rule that expires old objects. KloudMate can't load that hour.
+The hour's files were deleted from the bucket, for example by a lifecycle rule that expires old objects. The hour can't be loaded.
 
 ### The hour could not be loaded
 
-KloudMate tried to load the hour several times and couldn't. Retry the hour later.
+Loading the hour failed after several attempts. Retry the hour later.
 
 ### The archived files for this hour changed after they were written
 
-Files under that hour's folder were added, removed, or replaced after KloudMate exported it. KloudMate loads an hour only if its files are exactly as it wrote them. Don't add or edit files under `<prefix>/kloudmate/`.
+Files under that hour's folder were added, removed, or replaced after KloudMate exported it. An hour is loaded only if its files are unchanged since the export. Don't add or edit files under `<prefix>/kloudmate/`.
+
+### KloudMate couldn't sign in to your storage provider for 24 hours
+
+When signing in to your cloud fails for a temporary reason, a rehydration waits and tries again every few minutes. After 24 hours, the rehydration stops and the remaining hours fail with this message. Click **Verify** on the **Archive** tab. When verification passes, rehydrate the range again.
 
 ### An hour fails with a bucket error
 
-If an hour fails with one of the [verification errors](#verification-and-export-errors), KloudMate lost access to the bucket during the load. Fix the cause and verify the bucket, then retry the hours that didn't load.
+If an hour fails with one of the verification errors above, KloudMate lost access to the bucket during the load. Fix the cause and verify the bucket, then retry the hours that didn't load.
 
 ### The Log Explorer can't search a rehydration
 
 - **You can search this rehydration once its first hour loads**: it's still queued, or its first hour is loading.
-- **You can no longer search this rehydration**: it expired, was cancelled, or was deleted. Start a new one to search the range again.
+- **You can no longer search this rehydration**: it expired, was canceled, or was deleted. Start a new rehydration to search the range again.
 
-## Disabling or deleting keeps your files
+## Remove archived files from your bucket
 
-KloudMate's role has no delete permission, so disabling, replacing, or deleting the archive never removes files from your bucket. To remove archived logs, delete them in S3 or set up a lifecycle rule. When you no longer need to rehydrate from a bucket, delete its CloudFormation stack to remove the role.
+Disabling, replacing, or deleting the archive never removes files from your bucket. To remove archived logs, delete them yourself or set up a lifecycle rule. When you no longer need to rehydrate from a bucket, [remove KloudMate's access](../manage-the-archive/#delete-the-archive) to it.
