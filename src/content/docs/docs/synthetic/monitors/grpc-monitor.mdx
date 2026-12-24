@@ -60,11 +60,11 @@ Configure assertions to validate different aspects of the gRPC responses:
 - **Response Body**
   Validates the entire response message returned by the gRPC server.
 - **JSON Body (JSON Path)**
-  Allows inspection of specific fields within the JSON-converted response using JSONPath expressions.
+  Checks one value in the JSON-converted response. Enter where it is in **JSON Path**, starting with `$`, for example `$.status`.
 - **Header**
-  Checks gRPC metadata sent as request/response headers.
+  Checks one response header. Enter its name in **Header Name**.
 - **Trailer**
-  Validates gRPC trailers—metadata sent after the response body.
+  Checks one trailer, the metadata sent after the response body. Enter its name in **Trailer Name**.
 
 ## Metrics
 

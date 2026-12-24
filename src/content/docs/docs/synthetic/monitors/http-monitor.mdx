@@ -62,11 +62,11 @@ Assertions define the conditions the monitor validates against the HTTP response
 - **Response Time**
   Measures how long the server takes to respond and ensures it is within acceptable limits.
 - **Header**
-  Checks if specific HTTP headers exist in the response and optionally if they match expected values.
+  Checks one response header. Enter its name in **Header Name**, for example `content-type`. To check only that the header is present, use the **Is Not Empty** comparison.
 - **Body**
-  Validates the response payload content by searching for specific text strings or patterns.
+  Validates the response payload content by searching for specific text strings or patterns. A `HEAD` request returns no body, so set **HTTP Method** to `GET` or another method for Body and JSON Body assertions.
 - **JSON Body**
-  Performs more detailed validation by inspecting parsed JSON elements within the response body.
+  Checks one value in a JSON response. Enter where it is in **JSON Path**, starting with `$`. For example, `$.status` reads `ok` from `{"status": "ok"}`.
 - **Certificate Expiry (Days)**
   Checks the remaining validity period of the SSL/TLS certificate and alerts if it is about to expire within the specified number of days.
 

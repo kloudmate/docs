@@ -41,7 +41,7 @@ Choose notification channels where alerts will be sent if the UDP monitor detect
 ## UDP Configuration
 
 - **Send Payload (optional)**
-  Specify the data (bytes or text) that will be sent to the UDP port as a probe.
+  Specify the text that will be sent to the UDP port as a probe. It is sent exactly as typed, so escapes such as `\x41` or `\r\n` are not converted.
 - **Read Size (Bytes)**
   Define how many bytes the monitor should read from the UDP server in response after sending the payload.
 - **Read Timeout (ms)**
