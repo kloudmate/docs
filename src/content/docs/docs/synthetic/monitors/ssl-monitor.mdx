@@ -38,6 +38,13 @@ The SSL Certificate Validity Monitor enables you to track the status of SSL/TLS 
 
 Configure notification channels where alerts will be sent if the monitor detects issues such as certificate expiration or invalid status. Choose one or more channels to receive notifications promptly.
 
+## Certificate Validity
+
+The check fails when the certificate has expired, doesn't match the host, or isn't signed by a trusted authority. This applies whatever assertions you add.
+
+- **Allow untrusted certificate**
+  Turn this on for a self-signed certificate or one from an internal authority. The check then skips the trust and hostname checks. An expired certificate still fails.
+
 ## Assertions
 
 Assertions validate specific aspects of the SSL/TLS certificate and connection:
@@ -59,9 +66,9 @@ Metrics available to be monitored in Dashboard section
 
 | **Metric Name** <br />                                            | **Type** | **Description** <br />                               | **Labels**<br />                                                 |
 | ---------------------------------------------------------------- | ----------------- | --------------------------------------------------- | ---------------------------------------------------------------- |
-| kloudmate\_synthetic\_check\_ssl\_cert\_expiry\_days<br /><br /> | Gauge<br /><br /> | Days until the SSL certificate expires.<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id<br /> |
+| kloudmate\_synthetic\_check\_ssl\_cert\_expiry\_days<br /><br /> | Gauge<br /><br /> | Days until the SSL certificate expires.<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned<br /> |
 
-| kloudmate\_synthetic\_check\_connect\_time<br /><br /> | Gauge<br /><br /> | Time taken to establish a connection. Applicable to HTTP, TCP, UDP, WebSocket, and SSL checks.<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id, location |
+| kloudmate\_synthetic\_check\_connect\_time<br /><br /> | Gauge<br /><br /> | Time taken to establish a connection. Applicable to HTTP, TCP, UDP, WebSocket, and SSL checks.<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned, location |
 | ------------------------------------------------------ | ----------------- | ---------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
 
 ***

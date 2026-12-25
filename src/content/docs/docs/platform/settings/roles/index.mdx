@@ -11,11 +11,11 @@ Roles decide what each person can do in KloudMate. Every member of your organiza
 ## How access works
 
 - The **organization role** is **Owner**, **Admin**, **Billing admin**, or **User**. It decides who manages the organization: its users, workspaces, billing, and sign-in settings.
-- The **workspace role** is **Admin**, **Developer**, **Viewer**, or a [custom role](./custom-roles/). It decides what you can change in that workspace. You can have a different role in each workspace.
+- The **workspace role** is **Admin**, **Developer**, **Viewer**, or a [custom role](./custom-roles/). It decides what you can change in that workspace. You can have a different role in each workspace. A member gets a workspace role directly or from a [team](../teams/).
 
 An Owner is an Admin in every workspace. Everyone else sees only the workspaces where they have a role.
 
-The workspace is the boundary for data. Everyone with a role in a workspace sees all of that workspace's data, and there's no filter that limits a team to part of it. If a team must see only its own data, give that team its own [workspace](../workspaces/).
+The workspace is the boundary for data. Everyone with a role in a workspace sees all of that workspace's data. No filter limits a member to part of it. If a group of people must see only their own data, give them their own [workspace](../workspaces/).
 
 ## Workspace roles
 
@@ -66,6 +66,7 @@ These rules apply whenever roles change:
 - Only an Owner can make someone an Owner or a Billing admin, change their role, or remove them.
 - An organization always has at least one Owner. To change the role of the only Owner, make another member an Owner first.
 - Nobody can change their own roles. Ask an Owner or an Admin.
+- An organization Admin can give a role only up to their own role in each workspace. See [Who can do what](../users-permissions/#who-can-do-what).
 
 ### Billing
 
@@ -98,6 +99,7 @@ A [personal API key](../api-keys/#personal-api-keys), an MCP client, or an app t
 ## Next steps
 
 - [Invite users and assign roles](../users-permissions/)
+- [Give a group of members the same roles with a team](../teams/)
 - [Create a custom role](./custom-roles/)
 - [Look up a permission](./permission-reference/)
 - [See what changed for existing users](./whats-changed/)

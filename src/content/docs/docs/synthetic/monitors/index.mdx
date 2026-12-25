@@ -56,8 +56,10 @@ Metrics available to be monitored in Dashboard section. These metrics are applic
 
 | **Metric Name** <br /><br />                      | **Type** <br />    | **Description** | **Labels**                                                             |
 | ------------------------------------------------ | ----------------- | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| kloudmate\_synthetic\_check\_success<br /><br /> | Gauge<br /><br /> | Indicates if a check was successful (1) or failed (0) based on the success quorum<br /><br /> | check\_id, check\_name, check\_type, target, workspace\_id<br /><br /> |
-| kloudmate\_synthetic\_check\_status<br /><br />  | Gauge<br /><br /> | Indicates if a check was successful (1) or failed (0) for a specific location<br /><br />     | check\_id, check\_name, check\_type, target, workspace\_id, location   |
+| kloudmate\_synthetic\_check\_success<br /><br /> | Gauge<br /><br /> | Indicates if a check was successful (1) or failed (0) based on the success quorum<br /><br /> | monitor\_id, check\_name, check\_type, target, is\_planned<br /><br /> |
+| kloudmate\_synthetic\_check\_status<br /><br />  | Gauge<br /><br /> | Indicates if a check was successful (1) or failed (0) for a specific location<br /><br />     | monitor\_id, check\_name, check\_type, target, is\_planned, location; HTTP and browser checks also have http\_status\_code and http\_status\_class |
+
+Every synthetic metric also has the label `service_name` (always `kloudmate-synthetic-agent`). `monitor_id` holds the check's ID. `is_planned` is `true` while the check is in a maintenance window. Metrics are already scoped to the workspace you query from, so they carry no workspace label.
 
 ***
 
